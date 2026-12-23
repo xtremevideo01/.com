@@ -3,3372 +3,1232 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BitVault Pro — Telegram Mini App</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- Firebase SDK (Compat for clean single-file integration) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>PrimeStream — Exclusive HD Streaming</title>
   <style>
     :root {
-      --bg: #eef2f7;
-      --card: #ffffff;
-      --primary: #2563eb;
-      --primary-dark: #1e3a8a;
-      --green: #10b981;
-      --green-dark: #059669;
-      --red: #ef4444;
-      --red-dark: #dc2626;
-      --gold: #f59e0b;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
-      --butter: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg-main: #060609;
+      --bg-card: #101016;
+      --bg-glass: rgba(16, 16, 24, 0.85);
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
+      --accent: #ff003c;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: 'Inter', 'Hind Siliguri', sans-serif;
-      background: #cbd5e1;
-      color: var(--text);
-      display: flex;
-      justify-content: center;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 0, 60, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 30%, rgba(0, 102, 255, 0.08), transparent 35%),
+        radial-gradient(circle at 50% 85%, rgba(0, 255, 102, 0.06), transparent 40%);
+      color: var(--text-main);
       min-height: 100vh;
-    }
-
-    .bn-font { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
-
-    .app-shell {
-      width: 100%;
-      max-width: 440px;
-      min-height: 100vh;
-      background: var(--bg);
-      position: relative;
-      padding-bottom: 88px;
+      padding-bottom: 60px;
       overflow-x: hidden;
-      box-shadow: 0 0 44px rgba(0,0,0,0.16);
     }
 
-    /* BUTTERY SMOOTH BUTTON ANIMATIONS */
-    button, .acc-tile {
-      transition: transform 0.28s var(--butter), box-shadow 0.28s var(--butter), filter 0.22s ease, background 0.25s ease !important;
-      position: relative;
-      overflow: hidden;
-    }
-    button:active, .acc-tile:active {
-      transform: scale(0.94) !important;
-      filter: brightness(0.96);
+    @keyframes rgbFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
-    /* ================= 1-SECOND NAVIGATION MINI LOADER ================= */
-    #navLoader {
-      position: fixed;
-      inset: 0;
-      max-width: 440px;
+    .rgb-top-bar {
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, #ff003c, #00ff66, #0066ff, #ff003c);
+      background-size: 300% 300%;
+      animation: rgbFlow 3.5s linear infinite;
+    }
+
+    /* Glassmorphic Header */
+    header {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1320px;
       margin: 0 auto;
-      background: rgba(9, 13, 22, 0.72);
-      backdrop-filter: blur(8px);
-      z-index: 8888;
-      display: none;
-      flex-direction: column;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      color: #fff;
-      gap: 12px;
+      gap: 10px;
     }
-    #navLoader.show { display: flex; animation: fadeInFast 0.18s ease; }
-    @keyframes fadeInFast { from { opacity: 0; } to { opacity: 1; } }
 
-    .mini-ring {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      border: 4px solid rgba(255,255,255,0.15);
-      border-top-color: #3b82f6;
-      border-right-color: #ef4444;
-      border-bottom-color: #10b981;
-      animation: spinFast 0.75s linear infinite;
+    .brand {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #fff;
+      text-decoration: none;
+      flex-shrink: 0;
     }
-    .mini-ring-core {
+
+    .brand-icon {
       width: 28px;
       height: 28px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #fde047, #f59e0b);
-      color: #0f172a;
-      font-weight: 900;
-      font-size: 15px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ff003c, #0066ff);
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: counterSpin 0.75s linear infinite;
-    }
-    @keyframes spinFast { to { transform: rotate(360deg); } }
-    @keyframes counterSpin { to { transform: rotate(-360deg); } }
-
-    /* ================= PRELOADER (4 SECONDS PREMIUM COLORFUL) ================= */
-    #preloader {
-      position: fixed;
-      inset: 0;
-      max-width: 440px;
-      margin: 0 auto;
-      background: radial-gradient(circle at 20% 20%, #3b82f6 0%, transparent 45%),
-                  radial-gradient(circle at 80% 75%, #10b981 0%, transparent 45%),
-                  radial-gradient(circle at 50% 50%, #7c3aed 0%, transparent 55%),
-                  linear-gradient(160deg, #090d16 0%, #111827 100%);
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 50px 28px 46px;
-      color: #fff;
-      transition: opacity 0.55s ease, visibility 0.55s ease;
-    }
-    #preloader.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+      font-size: 13px;
+      box-shadow: 0 0 14px rgba(255, 0, 60, 0.5);
     }
 
-    .pendulum-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-top: 16px;
-      transform-origin: top center;
-      animation: swing 2s ease-in-out infinite alternate;
-    }
-    .pendulum-string {
-      width: 3px;
-      height: 76px;
-      background: linear-gradient(to bottom, rgba(251,191,36,0.05), #fbbf24);
-      border-radius: 3px;
-    }
-    .btc-orb {
-      width: 118px;
-      height: 118px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 25%, #fef08a, #f59e0b 60%, #b45309);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 50px rgba(245, 158, 11, 0.7), 0 0 90px rgba(59, 130, 246, 0.35), inset 0 4px 12px rgba(255,255,255,0.75);
-      border: 4px solid rgba(255,255,255,0.55);
-      position: relative;
-    }
-    .btc-orb::before {
-      content: '';
-      position: absolute;
-      inset: -10px;
-      border-radius: 50%;
-      border: 2px dashed rgba(253, 224, 71, 0.5);
-      animation: spinSlow 8s linear infinite;
-    }
-    @keyframes spinSlow { to { transform: rotate(360deg); } }
-    .btc-orb svg {
-      width: 60px;
-      height: 60px;
-      fill: #ffffff;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));
-    }
-    @keyframes swing {
-      0% { transform: rotate(-11deg); }
-      100% { transform: rotate(11deg); }
-    }
-
-    .preload-title { text-align: center; margin-top: -12px; }
-    .preload-badge {
-      display: inline-block;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.22);
-      backdrop-filter: blur(8px);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: #fde047;
-      margin-bottom: 10px;
-    }
-    .preload-title h1 {
-      font-size: 29px;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      background: linear-gradient(90deg, #ffffff, #60a5fa, #34d399, #fde047);
+    .brand span {
+      background: linear-gradient(90deg, #ff2a5f, #00e5ff);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .preload-title p { font-size: 13px; color: #cbd5e1; margin-top: 6px; }
 
-    .progress-area { width: 100%; }
-    .progress-meta {
+    .header-right {
       display: flex;
-      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-input {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 22px;
+      width: 135px;
       font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: #f8fafc;
-    }
-    .progress-track {
-      width: 100%;
-      height: 13px;
-      background: rgba(255,255,255,0.14);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.22);
-      padding: 2px;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 1%;
-      background: linear-gradient(90deg, #3b82f6, #10b981, #fde047, #f59e0b);
-      border-radius: 999px;
-      transition: width 0.04s linear;
-    }
-
-    /* ================= COMMON UI ================= */
-    .page {
-      display: none;
-      padding: 14px;
-      animation: fadeIn 0.28s var(--butter);
-    }
-    .page.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-
-    /* ================= TOP HEADER / HOME PROFILE ================= */
-    .hero-header {
-      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 58%, #059669 100%);
-      border-radius: 22px;
-      padding: 16px;
-      color: #fff;
-      box-shadow: 0 12px 28px rgba(29, 78, 216, 0.28);
-      margin-bottom: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-header::after {
-      content: '';
-      position: absolute;
-      width: 150px;
-      height: 150px;
-      background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 70%);
-      top: -45px;
-      right: -35px;
-      border-radius: 50%;
-    }
-    .user-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .user-info-left { display: flex; align-items: center; gap: 10px; }
-    .avatar {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #fde047, #f59e0b);
-      border: 2px solid #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 18px;
-      color: #0f172a;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .user-meta h3 { font-size: 15px; font-weight: 700; line-height: 1.2; }
-    .user-meta span { font-size: 11.5px; color: #cbd5e1; }
-    .vip-pill {
-      background: linear-gradient(90deg, #f59e0b, #fde047);
-      color: #0f172a;
-      font-weight: 800;
-      font-size: 11px;
-      padding: 4px 11px;
-      border-radius: 999px;
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
-      z-index: 1;
-    }
-
-    .balance-box {
-      background: rgba(255,255,255,0.13);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .bal-item small { font-size: 11px; color: #cbd5e1; display: block; }
-    .bal-item strong { font-size: 20px; font-weight: 800; }
-    .bal-divider { width: 1px; height: 34px; background: rgba(255,255,255,0.25); }
-
-    /* ================= DEPOSIT / WITHDRAW BIG BUTTONS ================= */
-    .action-pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .btn-big {
-      border: none;
-      border-radius: 14px;
-      padding: 13px 12px;
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.13);
-    }
-    .btn-deposit { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-withdraw { background: linear-gradient(135deg, #ef4444, #dc2626); }
-
-    /* ================= REAL BITCOIN IMAGE SLIDER ================= */
-    .slider-wrap {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      background: #0f172a;
-      touch-action: pan-y;
-      border: 2px solid #fff;
-    }
-    .slider-track { display: flex; transition: transform 0.55s var(--butter); }
-    .slide {
-      min-width: 100%;
-      height: 152px;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: flex-end;
-      padding: 16px;
-      color: #fff;
-    }
-    .slide img.slide-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 0;
-    }
-    .slide::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(15,23,42,0.15) 0%, rgba(15,23,42,0.88) 100%);
-      z-index: 1;
-    }
-    .slide-text { position: relative; z-index: 2; }
-    .slide-tag {
-      display: inline-block;
-      background: #f59e0b;
-      color: #0f172a;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-bottom: 4px;
-      text-transform: uppercase;
-    }
-    .slide-text h4 { font-size: 16px; font-weight: 800; margin-bottom: 2px; }
-    .slide-text p { font-size: 11.5px; color: #e2e8f0; line-height: 1.35; }
-    .slider-dots {
-      position: absolute;
-      top: 10px;
-      right: 12px;
-      display: flex;
-      gap: 6px;
-      z-index: 3;
-    }
-    .dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.45); transition: all 0.3s; }
-    .dot.active { width: 20px; background: #fbbf24; }
-
-    /* ================= GRID BOX BUTTONS + TASK BUTTON ================= */
-    .grid-box-container {
-      background: #ffffff;
-      border: 2px dashed #94a3b8;
-      border-radius: 18px;
-      padding: 12px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-    .grid-box-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--primary);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .feat-btn {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      border-radius: 14px;
-      padding: 10px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-    .feat-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-    }
-    .feat-btn span {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text);
-      text-align: center;
-      line-height: 1.15;
-    }
-    .task-center-btn {
-      width: 100%;
-      border: 1.5px solid #c4b5fd;
-      background: linear-gradient(135deg, #f5f3ff, #ede9fe);
-      border-radius: 14px;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-    .ic-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
-    .ic-green { background: linear-gradient(135deg, #34d399, #059669); }
-    .ic-red { background: linear-gradient(135deg, #f87171, #dc2626); }
-    .ic-gold { background: linear-gradient(135deg, #fbbf24, #d97706); }
-    .ic-purple { background: linear-gradient(135deg, #a78bfa, #6d28d9); }
-    .ic-teal { background: linear-gradient(135deg, #14b8a6, #0f766e); }
-
-    /* ================= ADVISORY TEXT ================= */
-    .advisory-box {
-      background: linear-gradient(90deg, #eff6ff, #f0fdf4);
-      border-left: 4px solid var(--primary);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 11.5px;
-      color: #334155;
-      line-height: 1.5;
-      margin-bottom: 14px;
-    }
-
-    /* ================= LIVE VIP FEED ================= */
-    .live-feed-box {
-      background: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-    .live-feed-header {
-      background: #0f172a;
-      color: #fff;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      background: #10b981;
-      border-radius: 50%;
-      display: inline-block;
-      margin-right: 6px;
-      animation: pulse 1.2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.3); }
-    }
-    .feed-columns { display: grid; grid-template-columns: 1fr 1fr; }
-    .feed-col {
-      padding: 10px;
-      border-right: 1px dashed #cbd5e1;
-      min-height: 88px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-    }
-    .feed-col:last-child { border-right: none; }
-    .feed-label {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #059669;
-      background: #d1fae5;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-bottom: 5px;
-    }
-    .feed-vip { font-size: 13px; font-weight: 800; color: var(--primary-dark); }
-    .feed-amount { font-size: 14px; font-weight: 800; color: #b45309; }
-    .feed-user { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    /* ================= PACKAGE PAGE WITH RED-BLUE NEON LIGHTS ================= */
-    .pkg-neon-frame {
-      border-radius: 22px;
-      padding: 10px;
-      background: #0b1120;
-      position: relative;
-      box-shadow: 0 0 22px rgba(239, 68, 68, 0.45), 0 0 28px rgba(37, 99, 235, 0.45);
-      border: 2.5px solid #ef4444;
-      animation: redBlueNeon 2.4s ease-in-out infinite alternate;
-    }
-    @keyframes redBlueNeon {
-      0% {
-        border-color: #ef4444;
-        box-shadow: 0 0 18px rgba(239, 68, 68, 0.75), inset 0 0 14px rgba(239, 68, 68, 0.25);
-      }
-      50% {
-        border-color: #a855f7;
-        box-shadow: 0 0 22px rgba(239, 68, 68, 0.45), 0 0 22px rgba(59, 130, 246, 0.55);
-      }
-      100% {
-        border-color: #3b82f6;
-        box-shadow: 0 0 20px rgba(59, 130, 246, 0.8), inset 0 0 14px rgba(59, 130, 246, 0.25);
-      }
-    }
-
-    .segment-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #e2e8f0;
-      padding: 4px;
-      border-radius: 14px;
-      margin-bottom: 14px;
-    }
-    .seg-btn {
-      border: none;
-      background: transparent;
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13.5px;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .seg-btn.active {
-      background: #fff;
-      color: var(--primary);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
-
-    .pkg-card {
-      background: #fff;
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 12px;
-      border: 2px solid #ef4444;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.2);
-      position: relative;
-      overflow: hidden;
-      animation: cardRedBlueGlow 3s ease-in-out infinite alternate;
-    }
-    @keyframes cardRedBlueGlow {
-      0% { border-color: #ef4444; box-shadow: 0 4px 16px rgba(239, 68, 68, 0.28); }
-      100% { border-color: #3b82f6; box-shadow: 0 4px 16px rgba(59, 130, 246, 0.32); }
-    }
-    .pkg-card.locked {
-      border-color: #10b981;
-      background: linear-gradient(180deg, #ffffff, #f0fdf4);
-    }
-    .btc-seal {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #fde047, #f59e0b);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 16px;
-      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.45);
-      border: 2px solid #fff;
-    }
-    .pkg-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .pkg-badge {
-      background: linear-gradient(135deg, #1d4ed8, #0f172a);
-      color: #fff;
-      padding: 5px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .pkg-price { font-size: 20px; font-weight: 800; color: var(--text); }
-    .pkg-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: #f8fafc;
-      border-radius: 12px;
-      padding: 9px;
-      margin-bottom: 10px;
-      text-align: center;
-    }
-    .pkg-stat small { display: block; font-size: 10px; color: var(--muted); }
-    .pkg-stat strong { font-size: 12.5px; color: var(--text); }
-    .pkg-buy-btn {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 11px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
-      background: linear-gradient(135deg, #10b981, #059669);
-      cursor: pointer;
-    }
-    .pkg-buy-btn.locked-btn {
-      background: #0f172a;
-      color: #fde047;
-      cursor: not-allowed;
-    }
-    .timer-strip {
-      margin-top: 8px;
-      background: #dcfce7;
-      color: #065f46;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    /* WATER DRUM MINING VISUAL */
-    .mining-drum-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #ecfdf5;
-      border: 1.5px solid #6ee7b7;
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-    .drum-tank {
-      width: 52px;
-      height: 62px;
-      border-radius: 12px;
-      border: 2.5px solid #059669;
-      background: #d1fae5;
-      position: relative;
-      overflow: hidden;
-      flex-shrink: 0;
-      box-shadow: inset 0 2px 6px rgba(0,0,0,0.12);
-    }
-    .drum-liquid {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: linear-gradient(180deg, #34d399, #059669);
-      transition: height 0.6s ease;
-    }
-    .drum-liquid::before {
-      content: '';
-      position: absolute;
-      top: -6px;
-      left: -25%;
-      width: 150%;
-      height: 12px;
-      background: rgba(255,255,255,0.45);
-      border-radius: 45%;
-      animation: wave 2.2s linear infinite;
-    }
-    @keyframes wave {
-      0% { transform: translateX(0) rotate(0deg); }
-      100% { transform: translateX(-18%) rotate(360deg); }
-    }
-    .drum-pct-label {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 900;
-      color: #064e3b;
-      text-shadow: 0 0 4px rgba(255,255,255,0.9);
-      z-index: 2;
-    }
-    .mining-meta { flex: 1; font-size: 11.5px; color: #065f46; line-height: 1.45; }
-
-    /* ================= DEPOSIT PAGE ================= */
-    .binance-banner {
-      background: linear-gradient(135deg, #181a20, #2b3139);
-      color: #f0b90b;
-      border-radius: 18px;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-    .binance-logo-wrap { display: flex; align-items: center; gap: 10px; }
-    .binance-logo-wrap span { font-weight: 800; font-size: 18px; letter-spacing: 0.4px; }
-    .method-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .net-btn {
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 4px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--text);
-      text-align: center;
-      cursor: pointer;
-      word-break: break-word;
-    }
-    .net-btn.active {
-      border-color: #f0b90b;
-      background: #fef9c3;
-      color: #854d0e;
-      box-shadow: 0 4px 10px rgba(240, 185, 11, 0.25);
-    }
-
-    .form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .input-box {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      font-size: 14px;
-      font-family: inherit;
-      margin-bottom: 12px;
       outline: none;
-      background: #f8fafc;
-    }
-    .input-box:focus { border-color: var(--primary); background: #fff; }
-    .copy-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      background: #f1f5f9;
-      padding: 10px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      border: 1px dashed #94a3b8;
-    }
-    .copy-row code { flex: 1; font-size: 11.5px; word-break: break-all; color: var(--text); }
-    .copy-btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      transition: 0.25s;
     }
 
-    .deposit-notice-en {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 12px;
-      color: #1e3a8a;
-      line-height: 1.55;
+    .search-input:focus {
+      border-color: #00e5ff;
+      background: rgba(255, 255, 255, 0.1);
     }
 
-    /* ================= WITHDRAW / WALLET PAGE ================= */
-    .closed-notice {
-      background: linear-gradient(135deg, #fee2e2, #fecaca);
-      border: 2px solid #ef4444;
-      color: #991b1b;
-      border-radius: 16px;
-      padding: 16px;
-      text-align: center;
-      margin-bottom: 14px;
-    }
-    .fee-summary {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 13px;
-    }
-    .fee-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
-    .withdraw-rules-en {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 12px;
-      color: #1e3a8a;
-      line-height: 1.5;
-    }
-
-    /* ================= ACCOUNT PAGE ================= */
-    .acc-hero-large {
-      background: radial-gradient(circle at top right, #3b82f6, transparent 55%),
-                  radial-gradient(circle at bottom left, #10b981, transparent 55%),
-                  linear-gradient(155deg, #090d16 0%, #1e293b 100%);
-      border-radius: 26px;
-      padding: 28px 18px 22px;
-      color: #fff;
-      text-align: center;
-      min-height: 46vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.25);
-      position: relative;
-      overflow: hidden;
-    }
-    .acc-avatar-xl {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #fde047, #f59e0b);
-      border: 4px solid rgba(255,255,255,0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 38px;
-      font-weight: 900;
-      color: #0f172a;
-      margin-bottom: 12px;
-      box-shadow: 0 0 30px rgba(251, 191, 36, 0.45);
-      overflow: hidden;
-    }
-    .acc-avatar-xl img { width: 100%; height: 100%; object-fit: cover; }
-    .acc-hero-name { font-size: 21px; font-weight: 800; margin-bottom: 4px; }
-    .acc-hero-id {
-      font-size: 12.5px;
-      color: #cbd5e1;
-      background: rgba(255,255,255,0.1);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-    .acc-vip-big {
-      background: linear-gradient(90deg, #f59e0b, #fde047);
-      color: #0f172a;
-      font-weight: 900;
-      font-size: 13px;
-      padding: 6px 18px;
-      border-radius: 999px;
-      margin-bottom: 18px;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
-    }
-    .acc-stats-strip {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 16px;
-      padding: 12px;
-      backdrop-filter: blur(8px);
-    }
-    .acc-stat-cell small { font-size: 11px; color: #cbd5e1; display: block; }
-    .acc-stat-cell strong { font-size: 17px; font-weight: 800; color: #fff; }
-
-    .acc-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .acc-tile {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-    }
-    .acc-tile-full { grid-column: span 2; flex-direction: row; align-items: center; justify-content: space-between; }
-    .acc-tile-title { font-weight: 800; font-size: 13.5px; color: var(--text); }
-    .acc-tile-sub { font-size: 11px; color: var(--muted); }
-    .menu-ic {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 17px;
-      color: #fff;
-    }
-
-    /* ================= PREMIUM SVG BOTTOM NAV ================= */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 440px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 8px 6px 10px;
-      z-index: 100;
-      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.09);
-    }
-    .nav-btn {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      color: #64748b;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 0;
-      border-radius: 14px;
-    }
-    .nav-icon-wrap {
+    .lock-btn {
       width: 38px;
-      height: 30px;
-      border-radius: 12px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.25s var(--butter);
-    }
-    .nav-btn svg {
-      width: 21px;
-      height: 21px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    .nav-btn.active { color: #1d4ed8; }
-    .nav-btn.active .nav-icon-wrap {
-      background: linear-gradient(135deg, #2563eb, #10b981);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
-      transform: translateY(-2px);
-    }
-    .nav-btn.active svg { stroke: #ffffff; }
-
-    /* ================= FULL-PAGE SUBVIEW OVERLAY ================= */
-    .fullpage-overlay {
-      position: fixed;
-      inset: 0;
-      max-width: 440px;
-      margin: 0 auto;
-      background: var(--bg);
-      z-index: 600;
-      display: none;
-      flex-direction: column;
-      overflow-y: auto;
-      animation: pageSlideIn 0.25s var(--butter);
-    }
-    .fullpage-overlay.open { display: flex; }
-    .fullpage-overlay.dark-mode {
-      background: #070b14;
-      color: #f8fafc;
-    }
-    @keyframes pageSlideIn {
-      from { transform: translateX(24px); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-    .fullpage-topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      background: inherit;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-    }
-    .back-btn {
-      border: none;
-      background: rgba(148, 163, 184, 0.16);
-      color: inherit;
-      padding: 7px 13px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .fullpage-body {
-      padding: 14px 16px 34px;
-      flex: 1;
+      font-size: 15px;
+      transition: 0.2s;
+      flex-shrink: 0;
     }
 
-    /* TASK GALLERY & LANGUAGE TOGGLE */
-    .task-lang-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #fff;
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 14px;
-      margin-bottom: 12px;
+    .lock-btn:hover {
+      border-color: #ff003c;
+      box-shadow: 0 0 12px rgba(255, 0, 60, 0.45);
     }
-    .lang-pill-group {
-      display: flex;
-      gap: 6px;
-      background: #f1f5f9;
-      padding: 3px;
-      border-radius: 10px;
-    }
-    .lang-pill {
-      border: none;
-      background: transparent;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--muted);
-    }
-    .lang-pill.active {
-      background: #fff;
-      color: var(--primary);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
-    .shot-strip {
+
+    /* Filter Pills */
+    .filter-bar {
+      max-width: 1320px;
+      margin: 14px auto 4px;
+      padding: 0 12px;
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 6px 0 10px;
+      scrollbar-width: none;
     }
-    .shot-thumb {
-      width: 72px;
-      height: 72px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1.5px solid var(--border);
-      flex-shrink: 0;
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #d1d5db;
       cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
     }
 
-    /* TRADING TERMINAL (QUOTEX STYLE) */
-    .trade-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #111827;
-      padding: 12px 14px;
-      border-radius: 16px;
-      margin-bottom: 12px;
-      border: 1px solid #1f2937;
-    }
-    .tf-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .tf-btn {
-      background: #111827;
-      border: 1px solid #334155;
-      color: #94a3b8;
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-    .tf-btn.active {
-      background: #2563eb;
-      border-color: #60a5fa;
+    .pill.active {
+      background: linear-gradient(90deg, #ff003c, #0066ff);
+      border-color: transparent;
       color: #fff;
-    }
-    .chart-box {
-      background: #0b101d;
-      border: 1px solid #1e293b;
-      border-radius: 16px;
-      padding: 8px;
-      margin-bottom: 14px;
-      position: relative;
-      box-shadow: inset 0 0 24px rgba(0,0,0,0.45);
-    }
-    #tradeCanvas, #btcWatchCanvas {
-      width: 100%;
-      height: 310px;
-      display: block;
-    }
-    .trade-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 10px;
-    }
-    .btn-call {
-      background: linear-gradient(135deg, #10b981, #059669);
-      border: none;
-      color: #fff;
-      padding: 15px;
-      border-radius: 14px;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
-    }
-    .btn-put {
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      border: none;
-      color: #fff;
-      padding: 15px;
-      border-radius: 14px;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.3);
-    }
-    .active-trade-pill {
-      background: rgba(37, 99, 235, 0.22);
-      border: 1px solid #3b82f6;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      box-shadow: 0 2px 12px rgba(255, 0, 60, 0.35);
     }
 
-    /* LEADERBOARD */
-    .lb-prize-banner {
-      background: linear-gradient(135deg, #0f172a, #1d4ed8);
-      color: #fff;
-      border-radius: 16px;
-      padding: 14px;
-      text-align: center;
-      margin-bottom: 12px;
+    /* Main Content */
+    .container {
+      max-width: 1320px;
+      margin: 12px auto;
+      padding: 0 10px;
     }
-    .lb-timer {
-      margin-top: 8px;
-      background: rgba(255,255,255,0.14);
-      padding: 6px 10px;
-      border-radius: 10px;
-      font-weight: 700;
+
+    .section-heading {
       font-size: 13px;
-      color: #fde047;
-    }
-    .lb-row {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+      color: #e5e7eb;
+      margin: 10px 0 12px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #fff;
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
+      gap: 8px;
     }
-    .lb-row.me { background: #fef9c3; border-color: #f59e0b; }
-    .lb-rank {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--primary);
+
+    .section-heading::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #ff003c, #00ff66, #0066ff);
+    }
+
+    /* মোবাইলে ২ কলাম (উপরে ২টা + নিচে ২টা = ৪টা), বড় স্ক্রিনে ৪ কলাম */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+
+    @media (min-width: 768px) {
+      .video-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+      }
+      .search-input { width: 250px; }
+    }
+
+    /* RGB Neon Video Card */
+    .rgb-card {
+      position: relative;
+      padding: 2px;
+      border-radius: 13px;
+      background: linear-gradient(125deg, #ff003c, #00ff66, #0066ff, #ff003c);
+      background-size: 300% 300%;
+      animation: rgbFlow 3.5s linear infinite;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    .rgb-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 26px rgba(0, 102, 255, 0.28);
+    }
+
+    .card-inner {
+      background: var(--bg-card);
+      border-radius: 11px;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .thumb-box {
+      position: relative;
+      width: 100%;
+      padding-top: 62%;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .thumb-box img,
+    .thumb-box video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .rgb-card:hover .thumb-box img {
+      transform: scale(1.05);
+    }
+
+    .hd-badge {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      background: rgba(255, 0, 60, 0.9);
       color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.6px;
+      z-index: 2;
+    }
+
+    .dur-badge {
+      position: absolute;
+      bottom: 7px;
+      right: 7px;
+      background: rgba(0, 0, 0, 0.85);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      z-index: 2;
+    }
+
+    .play-circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 0, 43, 0.9);
+      box-shadow: 0 0 18px rgba(255, 0, 60, 0.8);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 12px;
-      margin-right: 10px;
+      z-index: 2;
     }
 
-    /* PACKAGE RECORD SUMMARY */
-    .rec-summary-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
+    .play-circle::after {
+      content: "";
+      border-style: solid;
+      border-width: 7px 0 7px 13px;
+      border-color: transparent transparent transparent #fff;
+      margin-left: 3px;
     }
-    .rec-sum-card {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
-      color: #fff;
-      border-radius: 16px;
-      padding: 14px;
+
+    .card-content {
+      padding: 9px 10px 11px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f9fafb;
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* 300x250 Banner Ad Box */
+    .ad-section {
+      margin: 22px auto;
+      padding: 12px 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
       text-align: center;
     }
-    .rec-sum-card.green { background: linear-gradient(135deg, #065f46, #10b981); }
-    .rec-sum-card small { font-size: 11px; color: rgba(255,255,255,0.8); display: block; }
-    .rec-sum-card strong { font-size: 20px; font-weight: 900; margin-top: 4px; display: block; }
 
-    .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      z-index: 9999;
-      display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
-      white-space: nowrap;
+    .ad-caption {
+      display: block;
+      font-size: 10px;
+      color: #6b7280;
+      letter-spacing: 1.6px;
+      margin-bottom: 8px;
     }
+
+    .ad-slot-300x250 {
+      display: block;
+      width: 300px;
+      height: 250px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: #0a0a0e;
+      border-radius: 6px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 4, 8, 0.96);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .admin-modal-box {
+      background: #13131b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      width: 92%;
+      max-width: 450px;
+      padding: 22px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 0 40px rgba(0, 102, 255, 0.2);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .modal-head h3 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .form-control {
+      width: 100%;
+      background: #09090d;
+      border: 1px solid #2b2b38;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-control:focus { border-color: #00e5ff; }
+
+    .btn-gradient {
+      width: 100%;
+      background: linear-gradient(90deg, #ff003c, #0066ff);
+      border: none;
+      color: #fff;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-gradient:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .progress-bg {
+      width: 100%;
+      height: 8px;
+      background: #22222e;
+      border-radius: 4px;
+      margin-top: 10px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-fill { height: 100%; width: 0%; background: #00ff66; transition: width 0.2s; }
+
+    .admin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #09090d;
+      padding: 9px 11px;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      gap: 8px;
+      border: 1px solid #1f1f2a;
+    }
+
+    .btn-del {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Fullscreen RGB Player */
+    .player-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.92), transparent);
+      z-index: 30;
+    }
+
+    .player-rgb-box {
+      width: 96%;
+      max-width: 980px;
+      padding: 3px;
+      border-radius: 14px;
+      background: linear-gradient(120deg, #ff003c, #00ff66, #0066ff, #ff003c);
+      background-size: 300% 300%;
+      animation: rgbFlow 3s linear infinite;
+      box-shadow: 0 0 40px rgba(0, 102, 255, 0.35);
+    }
+
+    .player-inner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #000;
+    }
+
+    .player-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 6, 12, 0.9);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .yt-play-btn {
+      width: 86px;
+      height: 60px;
+      background: #ff002b;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px rgba(255, 0, 43, 0.75);
+      transition: transform 0.2s;
+    }
+
+    .yt-play-btn:hover { transform: scale(1.07); }
+    .yt-play-btn::after {
+      content: "";
+      border-style: solid;
+      border-width: 13px 0 13px 24px;
+      border-color: transparent transparent transparent #fff;
+      margin-left: 4px;
+    }
+
+    .rgb-spinner {
+      width: 56px;
+      height: 56px;
+      border: 4px solid rgba(255, 255, 255, 0.12);
+      border-top-color: #00ff66;
+      border-right-color: #0066ff;
+      border-bottom-color: #ff003c;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .btn-action {
+      background: linear-gradient(90deg, #ff003c, #0066ff);
+      color: #fff;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 4px 20px rgba(255, 0, 60, 0.45);
+    }
+
+    .btn-unlock-play {
+      background: linear-gradient(90deg, #00c853, #00e676);
+      color: #000;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 0 24px rgba(0, 230, 118, 0.65);
+    }
+
+    .ov-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .ov-desc { font-size: 13px; color: #d1d5db; max-width: 330px; line-height: 1.5; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-<div class="toast" id="toast"></div>
-
-<!-- 1-SECOND NAVIGATION LOADER -->
-<div id="navLoader">
-  <div class="mini-ring">
-    <div class="mini-ring-core">₿</div>
-  </div>
-  <span style="font-size:12px; font-weight:700; letter-spacing:0.5px; color:#e2e8f0;">Loading...</span>
-</div>
-
-<!-- ================= 4-SECOND PRELOADER ================= -->
-<div id="preloader">
-  <div class="pendulum-wrap">
-    <div class="pendulum-string"></div>
-    <div class="btc-orb">
-      <svg viewBox="0 0 24 24">
-        <path d="M14.66 11.45c.93-.46 1.54-1.32 1.38-2.45-.22-1.57-1.51-2.25-3.44-2.46V4h-1.6v2.45h-1.3V4H8.1v2.5H5v1.65h1.18c.55 0 .74.29.74.68v6.34c0 .39-.19.68-.74.68H5V17.5h3.1V20h1.6v-2.48h1.3V20h1.6v-2.5c2.43-.14 4.13-1.08 4.35-3.15.17-1.58-.62-2.52-2.29-2.9zM9.7 8.15h1.54c1.1 0 2.02.31 2.02 1.24 0 .93-.92 1.32-2.02 1.32H9.7V8.15zm1.9 7.7H9.7v-3.03h1.9c1.38 0 2.41.4 2.41 1.52 0 1.13-1.03 1.51-2.41 1.51z"/>
-      </svg>
+  <header>
+    <div class="rgb-top-bar"></div>
+    <div class="header-inner">
+      <a class="brand" href="#">
+        <div class="brand-icon">▶</div>
+        PRIME<span>STREAM</span>
+      </a>
+      <div class="header-right">
+        <input class="search-input" id="searchInput" onkeyup="filterVideos()" placeholder="Search..." type="text" />
+        <button class="lock-btn" onclick="openAdminModal()" title="Admin">🔒</button>
+      </div>
     </div>
-  </div>
+  </header>
 
-  <div class="preload-title">
-    <span class="preload-badge">PREMIUM GLOBAL EDITION</span>
-    <h1>BITVAULT PRO</h1>
-    <p>Next-Gen Bitcoin Mining & Trading Terminal</p>
+  <div class="filter-bar">
+    <button class="pill active" onclick="setCategory('all', this)">All Streams</button>
+    <button class="pill" onclick="setCategory('Featured', this)">Featured</button>
+    <button class="pill" onclick="setCategory('Trending', this)">Trending</button>
+    <button class="pill" onclick="setCategory('HD', this)">4K / HD</button>
   </div>
 
-  <div class="progress-area">
-    <div class="progress-meta">
-      <span>Initializing Secure Node...</span>
-      <span id="preloadPercent">1%</span>
+  <div class="container">
+    <div class="section-heading">Featured Now</div>
+    <!-- মোবাইলে ২x২ = ৪টি ভিডিও, বড় স্ক্রিনে ৪টি পাশাপাশি -->
+    <div class="video-grid" id="topGrid"></div>
+
+    <!-- 300x250 Banner Ad -->
+    <div class="ad-section">
+      <span class="ad-caption">SPONSORED ADVERTISEMENT</span>
+      <div class="ad-slot-300x250">
+        <script type="text/javascript">
+          atOptions = {
+            'key' : 'c4ea6a433632b18363e9cc5417a4697f',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/c4ea6a433632b18363e9cc5417a4697f" type="text/javascript"></script>
+      </div>
     </div>
-    <div class="progress-track">
-      <div class="progress-fill" id="preloadFill"></div>
+
+    <div class="section-heading hidden" id="moreHeading">More Videos</div>
+    <div class="video-grid" id="moreGrid"></div>
+  </div>
+
+  <!-- Admin Modal (পাসওয়ার্ডের কোনো হিন্ট নেই) -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="admin-modal-box">
+      <div class="modal-head">
+        <h3>Admin Access</h3>
+        <button class="btn-ghost" onclick="closeAdminModal()">Close</button>
+      </div>
+
+      <div id="authScreen">
+        <div class="form-group">
+          <label>Enter Password</label>
+          <input class="form-control" id="adminPassInput" placeholder="Enter Password" type="password" />
+        </div>
+        <button class="btn-gradient" onclick="verifyAdminPass()">Unlock</button>
+      </div>
+
+      <div class="hidden" id="uploadScreen">
+        <div class="form-group">
+          <label>Video Title (English)</label>
+          <input class="form-control" id="vidTitleInput" placeholder="Enter video title..." type="text" />
+        </div>
+
+        <div class="form-group">
+          <label>Category</label>
+          <select class="form-control" id="vidCatInput">
+            <option value="Featured">Featured</option>
+            <option value="Trending">Trending</option>
+            <option value="HD">4K / HD</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Upload Video from Gallery (MP4/MOV)</label>
+          <input accept="video/*" class="form-control" id="vidFileInput" onchange="onSelectGalleryVideo()" type="file" />
+        </div>
+
+        <div class="form-group">
+          <label>Optional: Custom Thumbnail Image</label>
+          <input accept="image/*" class="form-control" id="thumbFileInput" type="file" />
+        </div>
+
+        <div class="form-group">
+          <label>OR Direct Video URL (.mp4)</label>
+          <input class="form-control" id="vidUrlInput" placeholder="https://.../video.mp4" type="text" />
+        </div>
+
+        <div class="form-group">
+          <label>Duration</label>
+          <input class="form-control" id="vidDurInput" placeholder="10:00" type="text" value="10:00" />
+        </div>
+
+        <button class="btn-gradient" id="publishBtn" onclick="publishVideo()">Upload &amp; Publish</button>
+        <div class="progress-bg" id="uploadProgressBg">
+          <div class="progress-fill" id="uploadProgressFill"></div>
+        </div>
+        <p id="uploadStatusMsg" style="font-size:12px; color:#00e5ff; margin-top:8px;"></p>
+
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 18px 0;" />
+        <div class="section-heading">Manage Videos</div>
+        <div id="adminVideoList"></div>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- ================= MAIN APP SHELL ================= -->
-<div class="app-shell">
-
-  <!-- ========== PAGE 1: HOME ========== -->
-  <section id="page-home" class="page active">
-    <div class="hero-header">
-      <div class="user-row">
-        <div class="user-info-left">
-          <div class="avatar" id="homeAvatar">S</div>
-          <div class="user-meta">
-            <h3 id="homeUserName">Telegram User</h3>
-            <span id="homeUserId">ID: 785412093</span>
-          </div>
-        </div>
-        <div class="vip-pill" id="homeVipBadge">VIP 0</div>
-      </div>
-
-      <div class="balance-box">
-        <div class="bal-item">
-          <small>USDT Balance</small>
-          <strong id="homeUsdBal">$0.00</strong>
-        </div>
-        <div class="bal-divider"></div>
-        <div class="bal-item" style="text-align:right;">
-          <small>BDT Balance</small>
-          <strong id="homeBdtBal">৳0.00</strong>
-        </div>
+  <!-- Fullscreen Video Player -->
+  <div class="modal-backdrop" id="playerModal">
+    <div class="player-top-bar">
+      <span id="playerTitle" style="font-size:14px; font-weight:700; color:#fff; max-width:60%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Streaming</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost" onclick="toggleFullscreen()">Fullscreen</button>
+        <button class="btn-ghost" onclick="closePlayer()">✕ Close</button>
       </div>
     </div>
 
-    <!-- Deposit & Withdraw Buttons -->
-    <div class="action-pair">
-      <button class="btn-big btn-deposit" onclick="switchPage('deposit')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-        Deposit
-      </button>
-      <button class="btn-big btn-withdraw" onclick="openWithdrawFromHome()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-        Withdraw
-      </button>
-    </div>
+    <div class="player-rgb-box">
+      <div class="player-inner" id="playerContainer">
+        <video controls controlsList="nodownload" id="mainVideo" playsinline preload="metadata"></video>
 
-    <!-- 3 Real Bitcoin Image Slider -->
-    <div class="slider-wrap" id="btcSlider">
-      <div class="slider-track" id="sliderTrack">
-        <div class="slide">
-          <img class="slide-bg" src="https://images.unsplash.com/photo-1518546305927-5a555bb7020d?auto=format&fit=crop&w=800&q=80" alt="Real Bitcoin Coin" onerror="this.style.background='#1e3a8a'">
-          <div class="slide-text">
-            <span class="slide-tag">Live BTC Mining</span>
-            <h4>Automated VIP Returns</h4>
-            <p>Daily profits automatically credited at 07:00 AM directly to your wallet.</p>
-          </div>
+        <!-- Start Red Triangle Overlay -->
+        <div class="player-overlay" id="startOverlay">
+          <button class="yt-play-btn" onclick="triggerAdGate()"></button>
+          <p style="margin-top:14px; font-size:14px; font-weight:600;">Tap Play to Watch Stream</p>
         </div>
-        <div class="slide">
-          <img class="slide-bg" src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?auto=format&fit=crop&w=800&q=80" alt="Bitcoin Gold" onerror="this.style.background='#065f46'">
-          <div class="slide-text">
-            <span class="slide-tag">USA Market • Live</span>
-            <h4>Real-Time BTC/USD Trading</h4>
-            <p>Trade 5s, 30s & 1m candlestick markets synced globally for all users.</p>
-          </div>
-        </div>
-        <div class="slide">
-          <img class="slide-bg" src="https://images.unsplash.com/photo-1640340434855-6084b1f4901c?auto=format&fit=crop&w=800&q=80" alt="Crypto Trading" onerror="this.style.background='#78350f'">
-          <div class="slide-text">
-            <span class="slide-tag">$1,000 Pool</span>
-            <h4>Top 10 VIP Leaderboard</h4>
-            <p>Upgrade your VIP tier and share the $1,000 grand prize pool every 20 days.</p>
-          </div>
-        </div>
-      </div>
-      <div class="slider-dots" id="sliderDots">
-        <span class="dot active"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
-      </div>
-    </div>
 
-    <!-- Grid Quick Menu + VIP Task Center Button -->
-    <div class="grid-box-container">
-      <div class="grid-box-title">⚡ Quick Services</div>
-      <div class="feature-grid">
-        <button class="feat-btn" onclick="openSubpage('refer')">
-          <div class="feat-icon ic-blue">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-          </div>
-          <span>Invite</span>
-        </button>
-        <button class="feat-btn" onclick="switchPage('package')">
-          <div class="feat-icon ic-green">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-          </div>
-          <span>Package</span>
-        </button>
-        <button class="feat-btn" onclick="openSubpage('trading')">
-          <div class="feat-icon ic-red">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-          </div>
-          <span>Trading</span>
-        </button>
-        <button class="feat-btn" onclick="openSubpage('btcWatch')">
-          <div class="feat-icon ic-gold">
-            <span style="font-size:19px; font-weight:900;">₿</span>
-          </div>
-          <span>Bitcoin Live</span>
-        </button>
-      </div>
-
-      <button class="task-center-btn" onclick="openSubpage('vipTask')">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <div class="feat-icon ic-purple" style="width:36px; height:36px;">✅</div>
-          <div style="text-align:left;">
-            <div style="font-size:13.5px; font-weight:800; color:#4c1d95;">VIP Task Center</div>
-            <div style="font-size:11px; color:#6d28d9;">Earn $0.50 to $50.00 per task</div>
-          </div>
+        <!-- Midroll Overlay -->
+        <div class="player-overlay hidden" id="midrollOverlay">
+          <div class="ov-title">Sponsor Break</div>
+          <div class="ov-desc">Visit our sponsor page for 10 seconds to unlock the next part of this video.</div>
+          <button class="btn-action" onclick="triggerAdGate()">▶ Continue Watching</button>
         </div>
-        <span id="homeTaskBadge" style="background:#7c3aed; color:#fff; font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:999px;">
-          Open
-        </span>
-      </button>
-    </div>
 
-    <!-- English Advisory Note -->
-    <div class="advisory-box">
-      <strong>Platform Advisory:</strong> Invest responsibly according to your plan. All VIP packages generate daily returns credited automatically at 07:00 AM. Always verify wallet addresses and secure your account with a 6-digit Security Password.
-    </div>
-
-    <!-- Live User Package Purchase Feed -->
-    <div class="live-feed-box">
-      <div class="live-feed-header">
-        <span><span class="live-dot"></span>Live VIP Package Purchases</span>
-        <span style="font-size:10px; color:#94a3b8;">Firebase Live</span>
-      </div>
-      <div class="feed-columns">
-        <div class="feed-col" id="feedLeft">
-          <span class="feed-label">Deposit • VIP</span>
-          <div class="feed-vip">VIP 10</div>
-          <div class="feed-amount">$10,000</div>
-          <div class="feed-user">@soh****ag92</div>
-        </div>
-        <div class="feed-col" id="feedRight">
-          <span class="feed-label">Deposit • VIP</span>
-          <div class="feed-vip">VIP 2</div>
-          <div class="feed-amount">$10</div>
-          <div class="feed-user">@tan****ir07</div>
+        <!-- 10-Second Verification Overlay -->
+        <div class="player-overlay hidden" id="verifyOverlay">
+          <div class="rgb-spinner" id="verifySpinner"></div>
+          <div class="ov-title" id="verifyTitle">Verifying Sponsor Visit...</div>
+          <div class="ov-desc" id="verifyDesc">Stay on the sponsor page for 10 full seconds, then return here to unlock playback.</div>
+          <button class="btn-action hidden" id="retryAdBtn" onclick="triggerAdGate()">↻ Open Sponsor Page (10s Required)</button>
+          <button class="btn-unlock-play hidden" id="manualPlayBtn" onclick="manualStartVideo()">✓ Unlocked! Tap to Start Video</button>
         </div>
       </div>
     </div>
-  </section>
-
-  <!-- ========== PAGE 2: PACKAGE (RED-BLUE NEON BORDER) ========== -->
-  <section id="page-package" class="page">
-    <div class="pkg-neon-frame">
-      <div class="segment-tabs" style="margin-bottom:10px;">
-        <button class="seg-btn active bn-font" id="tabBdtPkg" onclick="switchPkgType('BDT')">🇧🇩 BDT প্যাকেজ</button>
-        <button class="seg-btn" id="tabUsdtPkg" onclick="switchPkgType('USDT')">💵 USDT Packages</button>
-      </div>
-
-      <div id="pkgInfoBanner" class="card" style="background:linear-gradient(90deg,#fef3c7,#fffbeb); border-color:#f59e0b; padding:10px 12px;"></div>
-
-      <div id="packageList"></div>
-    </div>
-  </section>
-
-  <!-- ========== PAGE 3: DEPOSIT (100% ENGLISH + REAL ADDRESSES) ========== -->
-  <section id="page-deposit" class="page">
-    <div class="binance-banner">
-      <div class="binance-logo-wrap">
-        <svg width="32" height="32" viewBox="0 0 126.61 126.61" fill="#F0B90B">
-          <path d="M38.73 53.2l24.59-24.58 24.6 24.6 14.3-14.31L63.32 0l-38.9 38.9zM0 63.31l14.3-14.31 14.31 14.31-14.31 14.3zm38.73 10.1l24.59 24.59 24.6-24.6 14.31 14.29-38.9 38.91-38.91-38.88zm49.28-10.09l14.31-14.31 14.3 14.3-14.3 14.31zM77.83 63.3L63.32 48.78 52.59 59.51l-1.24 1.23-2.54 2.54 14.51 14.53 14.52-14.51z"/>
-        </svg>
-        <div>
-          <span>BINANCE / BEP PAY</span>
-          <div style="font-size:11px; color:#cbd5e1;">Official Crypto Deposit Gateway</div>
-        </div>
-      </div>
-      <span style="font-size:11px; background:#f0b90b; color:#000; padding:3px 8px; border-radius:8px; font-weight:800;">AUTO</span>
-    </div>
-
-    <div class="card">
-      <label class="form-label">Select Deposit Network (11 Methods)</label>
-      <div class="method-grid-4" id="depositNetGrid"></div>
-
-      <label class="form-label">Deposit Address (<span id="selectedNetName">BEP20-USDT</span>)</label>
-      <div class="copy-row">
-        <code id="depositAddressCode">0x3bcc7dc3fd88f56bb6aa8f930877b8aa72a9e1e9</code>
-        <button class="copy-btn" onclick="copyDepositAddress()">Copy</button>
-      </div>
-
-      <label class="form-label">Deposit Amount (Minimum $3)</label>
-      <input type="number" id="depAmount" class="input-box" placeholder="e.g. 10 (Min $3)" />
-
-      <label class="form-label">Transaction Hash / TxID</label>
-      <input type="text" id="depTxid" class="input-box" placeholder="Enter your transaction hash" />
-
-      <button class="btn-big btn-deposit" style="width:100%;" onclick="submitDeposit()">
-        Confirm Deposit
-      </button>
-    </div>
-
-    <div class="deposit-notice-en">
-      <strong>Deposit Instructions:</strong><br/>
-      • Minimum Deposit: <strong>$3.00 USDT</strong>.<br/>
-      • Please verify the network and wallet address carefully before sending funds.<br/>
-      • Your deposit will be processed and completed within <strong>1 to 2 hours</strong> after blockchain confirmation.
-    </div>
-  </section>
-
-  <!-- ========== PAGE 4: WALLET (WITHDRAW) ========== -->
-  <section id="page-wallet" class="page">
-    <div id="fridayClosedBox" class="closed-notice" style="display:none;">
-      <div style="font-size:32px; margin-bottom:6px;">🚫</div>
-      <h3 style="font-size:16px; margin-bottom:4px;">Company Closed Today!</h3>
-      <p style="font-size:13px; line-height:1.5;">
-        Withdrawals are closed every Friday and Saturday. Please come back on Sunday to submit your withdrawal request.
-      </p>
-    </div>
-
-    <div class="card" id="withdrawFormCard">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:16px;" id="wdPageHeading">Withdraw Funds</h3>
-        <button onclick="toggleTestFriSat()" style="border:none; background:#e2e8f0; padding:4px 8px; border-radius:8px; font-size:10.5px; font-weight:700; cursor:pointer;">
-          Test Fri/Sat
-        </button>
-      </div>
-
-      <div class="segment-tabs">
-        <button class="seg-btn active" id="wdTabUsdt" onclick="switchWithdrawMode('USDT')">💵 USDT Withdraw</button>
-        <button class="seg-btn bn-font" id="wdTabBdt" onclick="switchWithdrawMode('BDT')">🇧🇩 BDT উত্তোলন</button>
-      </div>
-
-      <label class="form-label" id="wdMethodLabel">Select Withdrawal Method</label>
-      <select id="wdMethod" class="input-box"></select>
-
-      <label class="form-label" id="wdAccountLabel">Wallet Address</label>
-      <input type="text" id="wdAccount" class="input-box" placeholder="Enter your wallet address" />
-
-      <label class="form-label" id="wdAmountLabel">Amount (Minimum $1)</label>
-      <input type="number" id="wdAmount" class="input-box" placeholder="Enter amount" oninput="updateWithdrawFee()" />
-
-      <div class="fee-summary">
-        <div class="fee-row"><span id="wdFeeCaption">Service Fee (5%):</span> <strong id="wdFeeText">$0.00</strong></div>
-        <div class="fee-row" style="color:#059669;"><span id="wdNetCaption">Net Receive:</span> <strong id="wdNetText">$0.00</strong></div>
-      </div>
-
-      <label class="form-label" id="wdPinLabel">6-Digit Security Password</label>
-      <input type="password" id="wdPin" maxlength="6" class="input-box" placeholder="••••••" />
-
-      <button class="btn-big btn-withdraw" style="width:100%;" id="wdSubmitBtn" onclick="submitWithdraw()">
-        Submit Withdrawal
-      </button>
-    </div>
-
-    <div class="withdraw-rules-en">
-      <strong>Withdrawal Policy:</strong><br/>
-      • Members can submit <strong>one (1) withdrawal request per day</strong>.<br/>
-      • Withdrawals are open <strong>Sunday, Monday, Tuesday, Wednesday, and Thursday</strong>.<br/>
-      • Withdrawals are <strong>closed every Friday and Saturday</strong>.<br/>
-      • Minimum withdrawal: <strong>$1 USDT</strong> or <strong>100 BDT</strong> (5% fee applies).
-    </div>
-  </section>
-
-  <!-- ========== PAGE 5: ACCOUNT (HERO PROFILE + 2-COLUMN GRID WITH PACKAGE RECORD) ========== -->
-  <section id="page-account" class="page">
-    <div class="acc-hero-large">
-      <div class="acc-avatar-xl" id="accAvatar">S</div>
-      <div class="acc-hero-name" id="accUserName">Telegram User</div>
-      <div class="acc-hero-id" id="accUserId">Telegram ID: 785412093</div>
-      <div class="acc-vip-big" id="accVipBadge">VIP 0</div>
-
-      <div class="acc-stats-strip">
-        <div class="acc-stat-cell">
-          <small>USDT Balance</small>
-          <strong id="accUsdBal">$0.00</strong>
-        </div>
-        <div class="acc-stat-cell">
-          <small>BDT Balance</small>
-          <strong id="accBdtBal">৳0.00</strong>
-        </div>
-      </div>
-    </div>
-
-    <div class="acc-grid-2">
-      <div class="acc-tile" onclick="openSubpage('leaderboard')">
-        <div class="menu-ic ic-gold">🏆</div>
-        <div>
-          <div class="acc-tile-title">Leaderboard</div>
-          <div class="acc-tile-sub">Top 10 • $1,000 Pool</div>
-        </div>
-      </div>
-
-      <div class="acc-tile" onclick="openSubpage('security')">
-        <div class="menu-ic ic-red">🔐</div>
-        <div>
-          <div class="acc-tile-title">Security Password</div>
-          <div class="acc-tile-sub">6-Digit PIN Lock</div>
-        </div>
-      </div>
-
-      <div class="acc-tile" onclick="openSubpage('pkgRecord')">
-        <div class="menu-ic ic-teal">💰</div>
-        <div>
-          <div class="acc-tile-title">Package Record</div>
-          <div class="acc-tile-sub">Package Income Logs</div>
-        </div>
-      </div>
-
-      <div class="acc-tile" onclick="openSubpage('pkgHistory')">
-        <div class="menu-ic ic-green">📦</div>
-        <div>
-          <div class="acc-tile-title">Package History</div>
-          <div class="acc-tile-sub">Purchased Plans</div>
-        </div>
-      </div>
-
-      <div class="acc-tile" onclick="openSubpage('tradeHistory')">
-        <div class="menu-ic ic-purple">📊</div>
-        <div>
-          <div class="acc-tile-title">Trade History</div>
-          <div class="acc-tile-sub">All Trading Logs</div>
-        </div>
-      </div>
-
-      <div class="acc-tile" onclick="openSubpage('depHistory')">
-        <div class="menu-ic ic-green">📥</div>
-        <div>
-          <div class="acc-tile-title">Deposit History</div>
-          <div class="acc-tile-sub">All Crypto Logs</div>
-        </div>
-      </div>
-
-      <div class="acc-tile" onclick="openSubpage('wdHistory')">
-        <div class="menu-ic ic-blue">📤</div>
-        <div>
-          <div class="acc-tile-title">Withdraw History</div>
-          <div class="acc-tile-sub">Payout Records</div>
-        </div>
-      </div>
-
-      <div class="acc-tile" onclick="openSubpage('refer')">
-        <div class="menu-ic ic-purple">🎁</div>
-        <div>
-          <div class="acc-tile-title">Refer & Earn</div>
-          <div class="acc-tile-sub">10% Team Bonus</div>
-        </div>
-      </div>
-
-      <div class="acc-tile" onclick="openSubpage('about')">
-        <div class="menu-ic ic-gold">ℹ️</div>
-        <div>
-          <div class="acc-tile-title">About Us</div>
-          <div class="acc-tile-sub">Company & Guide</div>
-        </div>
-      </div>
-
-      <div class="acc-tile" onclick="openSubpage('support')">
-        <div class="menu-ic ic-green">💬</div>
-        <div>
-          <div class="acc-tile-title">Live Support</div>
-          <div class="acc-tile-sub">24/7 Telegram Help</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= PREMIUM SVG BOTTOM NAVIGATION ================= -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-page="home" onclick="switchPage('home')">
-      <div class="nav-icon-wrap">
-        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      </div>
-      <span>Home</span>
-    </button>
-    <button class="nav-btn" data-page="package" onclick="switchPage('package')">
-      <div class="nav-icon-wrap">
-        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-      </div>
-      <span>Package</span>
-    </button>
-    <button class="nav-btn" data-page="deposit" onclick="switchPage('deposit')">
-      <div class="nav-icon-wrap">
-        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      </div>
-      <span>Deposit</span>
-    </button>
-    <button class="nav-btn" data-page="wallet" onclick="switchPage('wallet')">
-      <div class="nav-icon-wrap">
-        <svg viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
-      </div>
-      <span>Wallet</span>
-    </button>
-    <button class="nav-btn" data-page="account" onclick="switchPage('account')">
-      <div class="nav-icon-wrap">
-        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      </div>
-      <span>Account</span>
-    </button>
-  </nav>
-</div>
-
-<!-- ================= FULL-PAGE SUBVIEW OVERLAY ================= -->
-<div class="fullpage-overlay" id="fullpageOverlay">
-  <div class="fullpage-topbar">
-    <button class="back-btn" onclick="closeSubpage()">← Back</button>
-    <h3 id="subpageTitle" style="font-size:15.5px; font-weight:800;">Details</h3>
-    <div style="width:60px;"></div>
   </div>
-  <div class="fullpage-body" id="subpageBody"></div>
-</div>
 
-<script>
-  // ================= FIREBASE INITIALIZATION =================
-  const firebaseConfig = {
-    apiKey: "AIzaSyAtnIRYwyF-BRHvxrE0P30Nb88Q5exFeGg",
-    authDomain: "shibasalvaearnbot.firebaseapp.com",
-    databaseURL: "https://shibasalvaearnbot-default-rtdb.firebaseio.com",
-    projectId: "shibasalvaearnbot",
-    storageBucket: "shibasalvaearnbot.firebasestorage.app",
-    messagingSenderId: "761458783039",
-    appId: "1:761458783039:web:c1c12859367ab45fed198a",
-    measurementId: "G-EC5R8GN0ZP"
-  };
+  <script>
+    // ======================== কনফিগারেশন ========================
+    const ADMIN_PASSWORD = "12345"; // পাসওয়ার্ড পরিবর্তন করতে চাইলে এখানে বদলান
 
-  let db = null;
-  try {
-    if (window.firebase && !firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    if (window.firebase) {
-      db = firebase.database();
-    }
-  } catch (err) {
-    console.warn("Firebase init fallback:", err);
-  }
+    const DIRECT_AD_LINKS = [
+      "https://full-measure.org/4/a7396f00fed096da8272bf5ce8fa216e",
+      "https://full-measure.org/4/034ccc46406bf96b711b07b9112ad8ef",
+      "https://full-measure.org/4/9435f693b188894d8df978c98c4f1840",
+      "https://full-measure.org/4/a318402f93fd359617a4697f2f3d2d50"
+    ];
 
-  // ================= TELEGRAM WEBAPP INIT =================
-  const tg = window.Telegram?.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
+    const REQUIRED_AD_SECONDS = 10;
 
-  const tgUser = tg?.initDataUnsafe?.user || {
-    id: 785412093,
-    first_name: "Sohag",
-    last_name: "Ahmed",
-    username: "sohag_vip",
-    photo_url: ""
-  };
-  const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Telegram User";
+    // সবার দেখার জন্য ফ্রি ক্লাউড স্টোরেজ ও ডাটাবেজ সেটআপ (ঐচ্ছিক)
+    const CLOUDINARY_CLOUD_NAME = "";
+    const CLOUDINARY_UPLOAD_PRESET = "";
+    const FIREBASE_DB_URL = "";
+    // =============================================================
 
-  // ================= 1-SECOND SMOOTH TRANSITION LOADER =================
-  function withMiniLoader(callback, delay = 1050) {
-    const loader = document.getElementById("navLoader");
-    loader.classList.add("show");
-    clearTimeout(window._miniLoadTimer);
-    window._miniLoadTimer = setTimeout(() => {
-      loader.classList.remove("show");
-      callback();
-    }, delay);
-  }
+    const DEFAULT_VIDEOS = [
+      { id: "d1", title: "Exclusive Ultra HD Stream - Part 1", category: "Featured", thumb: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=500&q=80", src: "https://www.w3schools.com/html/mov_bbb.mp4", duration: "10:00" },
+      { id: "d2", title: "Trending Midnight Release - Part 2", category: "Trending", thumb: "https://images.unsplash.com/photo-1574267432553-4b4628081c31?w=500&q=80", src: "https://www.w3schools.com/html/mov_bbb.mp4", duration: "05:45" },
+      { id: "d3", title: "VIP Premium Collection - Episode 3", category: "HD", thumb: "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80", src: "https://www.w3schools.com/html/mov_bbb.mp4", duration: "08:20" },
+      { id: "d4", title: "Viral Full Length Stream - Episode 4", category: "Featured", thumb: "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=500&q=80", src: "https://www.w3schools.com/html/mov_bbb.mp4", duration: "09:50" }
+    ];
 
-  // ================= DEFAULT TASKS =================
-  const DEFAULT_ADMIN_TASKS = [
-    {
-      id: "t1",
-      titleEn: "Join Official Telegram Channel & Share",
-      titleBn: "অফিশিয়াল টেলিগ্রাম চ্যানেলে জয়েন করুন ও শেয়ার করুন",
-      descEn: "Join our Telegram announcement channel, take a screenshot showing you joined, and write your Telegram @username below.",
-      descBn: "আমাদের টেলিগ্রাম চ্যানেলে জয়েন করে একটি স্ক্রিনশট নিন এবং নিচে আপনার টেলিগ্রাম @ইউজারনেম লিখে জমা দিন।",
-      reward: 1.50,
-      screenshots: [
-        "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=400&q=70",
-        "https://images.unsplash.com/photo-1518546305927-5a555bb7020d?auto=format&fit=crop&w=400&q=70"
-      ]
-    },
-    {
-      id: "t2",
-      titleEn: "Review BitVault Pro on Social Media",
-      titleBn: "সোশ্যাল মিডিয়ায় BitVault Pro নিয়ে পোস্ট করুন",
-      descEn: "Share a post about BitVault Pro with your referral link on Facebook/X. Upload 1 proof screenshot and post link.",
-      descBn: "আপনার রেফার লিংকসহ ফেসবুক বা X-এ একটি পোস্ট করুন এবং পোস্টের লিংক ও স্ক্রিনশট জমা দিন।",
-      reward: 5.00,
-      screenshots: [
-        "https://images.unsplash.com/photo-1621761191319-c6fb62004040?auto=format&fit=crop&w=400&q=70"
-      ]
-    }
-  ];
+    let videos = [];
+    let currentCategory = "all";
+    let adLinkIndex = 0;
+    let midrollMarks = [];
+    let triggeredMarks = new Set();
+    let capturedThumb = "";
 
-  // ================= STATE & STORAGE =================
-  const DEFAULT_STATE = {
-    name: fullName,
-    telegramId: tgUser.id,
-    usdBalance: 25.00,
-    bdtBalance: 1500.00,
-    vipLevel: 0,
-    securityPin: null,
-    activePackages: {},
-    packageHistory: [],
-    packageEarnings: [], // { pkgId, vip, type, amount, date }
-    lastAutoClaimCycle: "",
-    tradeHistory: [],
-    deposits: [],
-    withdrawals: [],
-    taskStatus: "locked",
-    taskTxid: "",
-    taskLang: "en",
-    adminTasks: DEFAULT_ADMIN_TASKS,
-    taskSubmissions: {},
-    testFriSat: false,
-    leaderboardEnd: Date.now() + 20 * 24 * 60 * 60 * 1000
-  };
+    let adGateActive = false;
+    let adClickedAt = 0;
+    let adLeftAt = 0;
+    let hasLeftTab = false;
 
-  let state = JSON.parse(localStorage.getItem("bitvault_state_v5")) || DEFAULT_STATE;
-  state.name = fullName;
-  state.telegramId = tgUser.id;
-  if (!state.leaderboardEnd) state.leaderboardEnd = Date.now() + 20 * 24 * 60 * 60 * 1000;
-  if (!state.packageHistory) state.packageHistory = [];
-  if (!state.packageEarnings) state.packageEarnings = [];
-  if (!state.tradeHistory) state.tradeHistory = [];
-  if (!state.adminTasks) state.adminTasks = DEFAULT_ADMIN_TASKS;
-  if (!state.taskSubmissions) state.taskSubmissions = {};
-  if (!state.taskLang) state.taskLang = "en";
+    const videoEl = document.getElementById("mainVideo");
 
-  function saveState(syncRemote = true) {
-    localStorage.setItem("bitvault_state_v5", JSON.stringify(state));
-    renderHeader();
-    if (syncRemote && db) {
-      const payload = { ...state };
-      delete payload.adminTasks; // tasks live globally
-      db.ref("users/" + tgUser.id).update(payload).catch(() => {});
-    }
-  }
-
-  // ================= FIREBASE REAL-TIME LISTENERS =================
-  let firebaseUsersCache = [];
-  let firebaseLiveFeed = [];
-
-  function initFirebaseSync() {
-    if (!db) return;
-
-    // 1. Load & listen to current user's node
-    const userRef = db.ref("users/" + tgUser.id);
-    userRef.once("value").then(snap => {
-      if (snap.exists()) {
-        const remote = snap.val();
-        state = {
-          ...state,
-          ...remote,
-          activePackages: remote.activePackages || state.activePackages || {},
-          packageHistory: remote.packageHistory || state.packageHistory || [],
-          packageEarnings: remote.packageEarnings || state.packageEarnings || [],
-          tradeHistory: remote.tradeHistory || state.tradeHistory || [],
-          deposits: remote.deposits || state.deposits || [],
-          withdrawals: remote.withdrawals || state.withdrawals || [],
-          taskSubmissions: remote.taskSubmissions || state.taskSubmissions || {}
+    // Local IndexedDB (গ্যালারি ভিডিও ও থাম্বনেইল সেভ রাখার জন্য)
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("PrimeStreamHTMLDB", 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("videos")) db.createObjectStore("videos", { keyPath: "id" });
         };
-        saveState(false);
-        autoClaimDaily7AmIfDue();
-      } else {
-        saveState(true);
-      }
-    }).catch(() => {});
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e);
+      });
+    }
 
-    // Real-time taskStatus update when Admin approves in Firebase
-    db.ref("users/" + tgUser.id + "/taskStatus").on("value", snap => {
-      if (snap.exists()) {
-        state.taskStatus = snap.val();
-        saveState(false);
+    async function saveLocal(item) {
+      const db = await openDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction("videos", "readwrite");
+        tx.objectStore("videos").put(item);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    async function getAllLocal() {
+      const db = await openDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction("videos", "readonly");
+        const req = tx.objectStore("videos").getAll();
+        req.onsuccess = () => {
+          const list = (req.result || []).reverse().map(v => {
+            if (v.blobFile) v.src = URL.createObjectURL(v.blobFile);
+            return v;
+          });
+          resolve(list);
+        };
+      });
+    }
+
+    async function deleteLocal(id) {
+      const db = await openDB();
+      const tx = db.transaction("videos", "readwrite");
+      tx.objectStore("videos").delete(id);
+    }
+
+    async function loadVideos() {
+      videos = [];
+      if (FIREBASE_DB_URL) {
+        try {
+          const res = await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/videos.json`);
+          const data = await res.json();
+          if (data) videos = Object.keys(data).map(k => ({ id: k, ...data[k] })).reverse();
+        } catch (e) { console.error(e); }
+      } else {
+        videos = await getAllLocal();
+      }
+      if (videos.length === 0) videos = [...DEFAULT_VIDEOS];
+      applyFilters();
+    }
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      applyFilters();
+    }
+
+    function filterVideos() { applyFilters(); }
+
+    function applyFilters() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = videos.filter(v => {
+        const matchCat = currentCategory === "all" || (v.category || "Featured") === currentCategory;
+        const matchSearch = v.title.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+      renderGrids(filtered);
+    }
+
+    function renderGrids(list) {
+      const topGrid = document.getElementById("topGrid");
+      const moreGrid = document.getElementById("moreGrid");
+      const moreHeading = document.getElementById("moreHeading");
+      topGrid.innerHTML = "";
+      moreGrid.innerHTML = "";
+
+      list.forEach((vid, i) => {
+        const card = document.createElement("div");
+        card.className = "rgb-card";
+        card.onclick = () => openPlayer(vid);
+
+        const thumbHtml = vid.thumb
+          ? `<img src="${vid.thumb}" alt="${vid.title}" onerror="this.style.display='none'" />`
+          : `<video muted playsinline preload="metadata" src="${vid.src}#t=1"></video>`;
+
+        card.innerHTML = `
+          <div class="card-inner">
+            <div class="thumb-box">
+              ${thumbHtml}
+              <span class="hd-badge">HD</span>
+              <div class="play-circle"></div>
+              <span class="dur-badge">${vid.duration || "10:00"}</span>
+            </div>
+            <div class="card-content">
+              <div class="card-title">${vid.title}</div>
+              <div class="card-meta">
+                <span>${vid.category || "Featured"}</span>
+                <span>Stream Now</span>
+              </div>
+            </div>
+          </div>
+        `;
+        if (i < 4) topGrid.appendChild(card);
+        else moreGrid.appendChild(card);
+      });
+
+      if (list.length > 4) moreHeading.classList.remove("hidden");
+      else moreHeading.classList.add("hidden");
+    }
+
+    // প্লেয়ার ওপেন
+    function openPlayer(vid) {
+      document.getElementById("playerTitle").innerText = vid.title;
+      videoEl.src = vid.src;
+      videoEl.load();
+      videoEl.currentTime = 0;
+      midrollMarks = [];
+      triggeredMarks.clear();
+      adGateActive = false;
+
+      document.getElementById("startOverlay").classList.remove("hidden");
+      document.getElementById("midrollOverlay").classList.add("hidden");
+      document.getElementById("verifyOverlay").classList.add("hidden");
+      document.getElementById("playerModal").style.display = "flex";
+    }
+
+    // ভিডিওর দৈর্ঘ্য অনুযায়ী ৩ বা ৪ জায়গায় অ্যাড পয়েন্ট সেট করা
+    videoEl.addEventListener("loadedmetadata", () => {
+      const d = videoEl.duration;
+      midrollMarks = [];
+      if (!d || isNaN(d) || d < 30) return;
+      if (d <= 180) midrollMarks = [d * 0.5];
+      else if (d <= 420) midrollMarks = [d * 0.33, d * 0.66];
+      else midrollMarks = [d * 0.25, d * 0.50, d * 0.75];
+    });
+
+    videoEl.addEventListener("timeupdate", () => {
+      if (adGateActive) return;
+      for (let i = 0; i < midrollMarks.length; i++) {
+        if (!triggeredMarks.has(i) && videoEl.currentTime >= midrollMarks[i]) {
+          triggeredMarks.add(i);
+          videoEl.pause();
+          document.getElementById("midrollOverlay").classList.remove("hidden");
+          break;
+        }
       }
     });
 
-    // 2. Listen to global adminTasks in Firebase
-    db.ref("adminTasks").on("value", snap => {
-      if (snap.exists()) {
-        const val = snap.val();
-        const arr = Array.isArray(val) ? val : Object.values(val);
-        if (arr.length) {
-          state.adminTasks = arr;
-          saveState(false);
+    // ৪টি ডিরেক্ট লিংক ও ১০ সেকেন্ড চেক
+    function triggerAdGate() {
+      const link = DIRECT_AD_LINKS[adLinkIndex];
+      adLinkIndex = (adLinkIndex + 1) % DIRECT_AD_LINKS.length;
+
+      if (videoEl.readyState === 0) videoEl.load();
+
+      document.getElementById("startOverlay").classList.add("hidden");
+      document.getElementById("midrollOverlay").classList.add("hidden");
+      document.getElementById("verifyOverlay").classList.remove("hidden");
+      document.getElementById("verifySpinner").classList.remove("hidden");
+      document.getElementById("retryAdBtn").classList.add("hidden");
+      document.getElementById("manualPlayBtn").classList.add("hidden");
+      document.getElementById("verifyTitle").innerText = "Verifying Sponsor Visit...";
+      document.getElementById("verifyDesc").innerText = "Stay on the opened sponsor page for 10 full seconds, then return here.";
+
+      adClickedAt = Date.now();
+      adLeftAt = Date.now();
+      hasLeftTab = false;
+      adGateActive = true;
+
+      const win = window.open(link, "_blank");
+      if (!win) {
+        adGateActive = false;
+        document.getElementById("verifySpinner").classList.add("hidden");
+        document.getElementById("verifyTitle").innerText = "Popup Blocked!";
+        document.getElementById("verifyDesc").innerText = "Tap below to open the sponsor page and stay for 10 seconds.";
+        document.getElementById("retryAdBtn").classList.remove("hidden");
+      }
+    }
+
+    function markLeft() {
+      if (adGateActive && !hasLeftTab) {
+        hasLeftTab = true;
+        adLeftAt = Date.now();
+      }
+    }
+
+    function markReturn() {
+      if (!adGateActive) return;
+      if (!hasLeftTab && (Date.now() - adClickedAt) < 1200) return;
+
+      const stayed = (Date.now() - adLeftAt) / 1000;
+      adGateActive = false;
+
+      if (stayed >= REQUIRED_AD_SECONDS) {
+        const p = videoEl.play();
+        if (p !== undefined) {
+          p.then(() => {
+            document.getElementById("verifyOverlay").classList.add("hidden");
+          }).catch(() => {
+            document.getElementById("verifySpinner").classList.add("hidden");
+            document.getElementById("verifyTitle").innerText = "Stream Unlocked!";
+            document.getElementById("verifyDesc").innerText = "Tap the green button below to start playback.";
+            document.getElementById("manualPlayBtn").classList.remove("hidden");
+          });
+        } else {
+          document.getElementById("verifyOverlay").classList.add("hidden");
         }
       } else {
-        db.ref("adminTasks").set(state.adminTasks).catch(() => {});
+        document.getElementById("verifySpinner").classList.add("hidden");
+        document.getElementById("verifyTitle").innerText = `Returned Early (${Math.floor(stayed)}s / 10s)`;
+        document.getElementById("verifyDesc").innerText = "Please stay at least 10 seconds on the sponsor page before returning.";
+        document.getElementById("retryAdBtn").classList.remove("hidden");
       }
+    }
+
+    function manualStartVideo() {
+      document.getElementById("verifyOverlay").classList.add("hidden");
+      videoEl.play();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) markLeft();
+      else markReturn();
     });
+    window.addEventListener("blur", markLeft);
+    window.addEventListener("focus", markReturn);
 
-    // 3. Listen to global livePurchases feed
-    db.ref("livePurchases").limitToLast(10).on("value", snap => {
-      if (snap.exists()) {
-        firebaseLiveFeed = Object.values(snap.val()).reverse();
-      }
-    });
+    function closePlayer() {
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+      adGateActive = false;
+      document.getElementById("playerModal").style.display = "none";
+      if (document.fullscreenElement) document.exitFullscreen();
+    }
 
-    // 4. Listen to users for Leaderboard
-    db.ref("users").limitToFirst(50).on("value", snap => {
-      if (snap.exists()) {
-        firebaseUsersCache = Object.values(snap.val()).map(u => ({
-          id: u.telegramId,
-          name: u.name || "VIP Member",
-          vip: Number(u.vipLevel || 0),
-          balance: Number(u.usdBalance || 0)
-        }));
-      }
-    });
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
-  }
-
-  // ================= 4-SECOND PRELOADER =================
-  (function runPreloader() {
-    const preloader = document.getElementById("preloader");
-    const fill = document.getElementById("preloadFill");
-    const pct = document.getElementById("preloadPercent");
-    let current = 1;
-    const timer = setInterval(() => {
-      current++;
-      if (current >= 100) {
-        current = 100;
-        clearInterval(timer);
-        setTimeout(() => preloader.classList.add("hide"), 150);
-      }
-      fill.style.width = current + "%";
-      pct.textContent = current + "%";
-    }, 40);
-  })();
-
-  // ================= RENDER USER HEADER =================
-  function renderHeader() {
-    const initials = fullName.charAt(0).toUpperCase();
-    ["home", "acc"].forEach(prefix => {
-      const av = document.getElementById(prefix + "Avatar");
-      if (tgUser.photo_url) {
-        av.innerHTML = `<img src="${tgUser.photo_url}" alt="avatar"/>`;
+    function toggleFullscreen() {
+      const box = document.getElementById("playerContainer");
+      if (!document.fullscreenElement) {
+        if (box.requestFullscreen) box.requestFullscreen();
+        else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
       } else {
-        av.textContent = initials;
+        document.exitFullscreen();
       }
-      document.getElementById(prefix + "UserName").textContent = fullName;
-      document.getElementById(prefix + "UserId").textContent = (prefix === "acc" ? "Telegram ID: " : "ID: ") + tgUser.id;
-      document.getElementById(prefix + "VipBadge").textContent = "VIP " + state.vipLevel;
-    });
-
-    document.getElementById("homeUsdBal").textContent = "$" + Number(state.usdBalance).toFixed(2);
-    document.getElementById("homeBdtBal").textContent = "৳" + Number(state.bdtBalance).toFixed(2);
-    document.getElementById("accUsdBal").textContent = "$" + Number(state.usdBalance).toFixed(2);
-    document.getElementById("accBdtBal").textContent = "৳" + Number(state.bdtBalance).toFixed(2);
-
-    const badge = document.getElementById("homeTaskBadge");
-    if (badge) {
-      if (state.taskStatus === "unlocked") { badge.textContent = "Active"; badge.style.background = "#10b981"; }
-      else if (state.taskStatus === "pending") { badge.textContent = "Pending"; badge.style.background = "#f59e0b"; }
-      else { badge.textContent = "Locked"; badge.style.background = "#7c3aed"; }
     }
-  }
-  renderHeader();
 
-  // ================= NAVIGATION (WITH 1-SEC RELOAD) =================
-  function switchPage(pageName, skipLoader = false) {
-    const exec = () => {
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.getElementById("page-" + pageName).classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.page === pageName);
+    // ======================== অ্যাডমিন ও আপলোড ========================
+    function openAdminModal() { document.getElementById("adminModal").style.display = "flex"; }
+    function closeAdminModal() { document.getElementById("adminModal").style.display = "none"; }
+
+    function verifyAdminPass() {
+      const input = document.getElementById("adminPassInput");
+      if (input.value === ADMIN_PASSWORD) {
+        input.value = "";
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("uploadScreen").classList.remove("hidden");
+        renderAdminList();
+      } else {
+        alert("Incorrect Password!");
+      }
+    }
+
+    function onSelectGalleryVideo() {
+      const file = document.getElementById("vidFileInput").files[0];
+      if (!file) return;
+      capturedThumb = "";
+      const v = document.createElement("video");
+      v.preload = "metadata";
+      v.muted = true;
+      v.playsInline = true;
+      const url = URL.createObjectURL(file);
+      v.src = url;
+
+      v.onloadeddata = () => {
+        if (v.duration && !isNaN(v.duration)) {
+          const m = Math.floor(v.duration / 60);
+          const s = Math.floor(v.duration % 60);
+          document.getElementById("vidDurInput").value =
+            String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+        }
+        v.currentTime = Math.min(1.5, v.duration / 2 || 0.5);
+      };
+
+      v.onseeked = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 480;
+          canvas.height = 270;
+          canvas.getContext("2d").drawImage(v, 0, 0, canvas.width, canvas.height);
+          capturedThumb = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("uploadStatusMsg").innerText = "Thumbnail captured automatically!";
+        } catch (e) {}
+        URL.revokeObjectURL(url);
+      };
+    }
+
+    function readImage(file) {
+      return new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.readAsDataURL(file);
       });
-      if (pageName === "package") renderPackages();
-      if (pageName === "wallet") checkWithdrawAvailability();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-    if (skipLoader) exec();
-    else withMiniLoader(exec, 1050);
-  }
-
-  function openWithdrawFromHome() {
-    withMiniLoader(() => {
-      switchPage("wallet", true);
-      if (isWithdrawClosedToday()) openSubpage("closedNotice", true);
-    }, 1050);
-  }
-
-  // ================= HOME BTC SLIDER =================
-  let slideIdx = 0;
-  const track = document.getElementById("sliderTrack");
-  const dots = document.querySelectorAll("#sliderDots .dot");
-
-  function goToSlide(idx) {
-    slideIdx = (idx + 3) % 3;
-    track.style.transform = `translateX(-${slideIdx * 100}%)`;
-    dots.forEach((d, i) => d.classList.toggle("active", i === slideIdx));
-  }
-  setInterval(() => goToSlide(slideIdx + 1), 3600);
-
-  let touchStartX = 0;
-  const sliderEl = document.getElementById("btcSlider");
-  sliderEl.addEventListener("touchstart", e => { touchStartX = e.touches[0].clientX; });
-  sliderEl.addEventListener("touchend", e => {
-    const diff = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(diff) > 40) goToSlide(diff < 0 ? slideIdx + 1 : slideIdx - 1);
-  });
-
-  // ================= LIVE VIP PURCHASE FEED =================
-  const liveSamples = [
-    { vip: "VIP 10", amt: "$10,000", user: "@soh****ag92" },
-    { vip: "VIP 2", amt: "$10", user: "@rak****ib44" },
-    { vip: "VIP 5", amt: "$100", user: "@nad****ia18" },
-    { vip: "VIP 7", amt: "$500", user: "@fah****im71" },
-    { vip: "VIP 3", amt: "৳1,600", user: "@arf****at09" },
-    { vip: "VIP 8", amt: "৳50,000", user: "@mah****ud33" },
-    { vip: "VIP 1", amt: "$3", user: "@jam****al55" },
-    { vip: "VIP 6", amt: "$250", user: "@tas****im21" }
-  ];
-  let feedCursor = 0;
-  setInterval(() => {
-    const pool = firebaseLiveFeed.length >= 2 ? [...firebaseLiveFeed, ...liveSamples] : liveSamples;
-    feedCursor = (feedCursor + 2) % pool.length;
-    const left = pool[feedCursor];
-    const right = pool[(feedCursor + 1) % pool.length];
-    document.getElementById("feedLeft").innerHTML = `
-      <span class="feed-label">Deposit • VIP</span>
-      <div class="feed-vip">${left.vip}</div>
-      <div class="feed-amount">${left.amt}</div>
-      <div class="feed-user">${left.user}</div>
-    `;
-    document.getElementById("feedRight").innerHTML = `
-      <span class="feed-label">Deposit • VIP</span>
-      <div class="feed-vip">${right.vip}</div>
-      <div class="feed-amount">${right.amt}</div>
-      <div class="feed-user">${right.user}</div>
-    `;
-  }, 3200);
-
-  // ================= PACKAGES + WATER DRUM MINING + PACKAGE RECORD =================
-  const BDT_PACKAGES = [
-    { id: "bdt_1", vip: 1, price: 400, daily: 85 },
-    { id: "bdt_2", vip: 2, price: 800, daily: 170 },
-    { id: "bdt_3", vip: 3, price: 1600, daily: 340 },
-    { id: "bdt_4", vip: 4, price: 3200, daily: 680 },
-    { id: "bdt_5", vip: 5, price: 6400, daily: 1360 },
-    { id: "bdt_6", vip: 6, price: 12500, daily: 2656 },
-    { id: "bdt_7", vip: 7, price: 25000, daily: 5312 },
-    { id: "bdt_8", vip: 8, price: 50000, daily: 10625 }
-  ];
-
-  const USDT_PACKAGES = [
-    { id: "usd_1", vip: 1, price: 3, daily: 0.80 },
-    { id: "usd_2", vip: 2, price: 10, daily: 2.67 },
-    { id: "usd_3", vip: 3, price: 25, daily: 6.67 },
-    { id: "usd_4", vip: 4, price: 50, daily: 13.33 },
-    { id: "usd_5", vip: 5, price: 100, daily: 26.67 },
-    { id: "usd_6", vip: 6, price: 250, daily: 66.67 },
-    { id: "usd_7", vip: 7, price: 500, daily: 133.33 },
-    { id: "usd_8", vip: 8, price: 1000, daily: 266.67 }
-  ];
-
-  let currentPkgType = "BDT";
-
-  function switchPkgType(type) {
-    currentPkgType = type;
-    document.getElementById("tabBdtPkg").classList.toggle("active", type === "BDT");
-    document.getElementById("tabUsdtPkg").classList.toggle("active", type === "USDT");
-    renderPackages();
-  }
-
-  function get7AmCycleKey() {
-    const now = new Date();
-    const last7 = new Date(now);
-    last7.setHours(7, 0, 0, 0);
-    if (now < last7) last7.setDate(last7.getDate() - 1);
-    return last7.toISOString().slice(0, 10);
-  }
-
-  function get7AmCycleProgress() {
-    const now = new Date();
-    const last7 = new Date(now);
-    last7.setHours(7, 0, 0, 0);
-    if (now < last7) last7.setDate(last7.getDate() - 1);
-    const next7 = new Date(last7);
-    next7.setDate(next7.getDate() + 1);
-    const pct = ((now - last7) / (next7 - last7)) * 100;
-    return Math.min(100, Math.max(4, pct));
-  }
-
-  function formatCountdown(ms, isBn = false) {
-    if (ms <= 0) return isBn ? "মেয়াদ শেষ" : "Expired";
-    const d = Math.floor(ms / (1000 * 60 * 60 * 24));
-    const h = Math.floor((ms / (1000 * 60 * 60)) % 24);
-    const m = Math.floor((ms / (1000 * 60)) % 60);
-    const s = Math.floor((ms / 1000) % 60);
-    return `${d}d ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-  }
-
-  function renderPackages() {
-    const isBdt = currentPkgType === "BDT";
-    const list = isBdt ? BDT_PACKAGES : USDT_PACKAGES;
-    const sym = isBdt ? "৳" : "$";
-    const banner = document.getElementById("pkgInfoBanner");
-    const cyclePct = get7AmCycleProgress();
-
-    if (isBdt) {
-      banner.innerHTML = `
-        <div class="bn-font" style="font-size:12px; color:#92400e; font-weight:600;">
-          ⏰ প্রতিটি প্যাকেজের মেয়াদ <strong>১ মাস (৩০ দিন)</strong>। প্রতিদিন সকাল <strong>৭:০০ টায়</strong> প্রফিট অটো একাউন্টে যোগ হবে এবং ড্রামে পানি ভরার মতো মাইনিং চলবে।
-        </div>
-        <button class="bn-font" onclick="simulate7AmProfit()" style="margin-top:8px; border:none; background:#b45309; color:#fff; padding:5px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">
-          🧪 টেস্ট: সকাল ৭টার প্রফিট যোগ করুন
-        </button>
-      `;
-    } else {
-      banner.innerHTML = `
-        <div style="font-size:12px; color:#92400e; font-weight:600;">
-          ⏰ Every VIP package lasts <strong>1 Month (30 Days)</strong>. Daily profit auto-credits at <strong>07:00 AM</strong> as the mining tank fills to 100%.
-        </div>
-        <button onclick="simulate7AmProfit()" style="margin-top:8px; border:none; background:#b45309; color:#fff; padding:5px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">
-          Test: Credit 7:00 AM Daily Profit
-        </button>
-      `;
     }
 
-    document.getElementById("packageList").innerHTML = list.map(pkg => {
-      const activeInfo = state.activePackages[pkg.id];
-      const isLocked = activeInfo && activeInfo.expiry > Date.now();
-      const totalReturn = (pkg.daily * 30).toFixed(isBdt ? 0 : 2);
-      const minedSoFar = (pkg.daily * (cyclePct / 100)).toFixed(isBdt ? 1 : 2);
+    async function publishVideo() {
+      const title = document.getElementById("vidTitleInput").value.trim();
+      const cat = document.getElementById("vidCatInput").value;
+      const file = document.getElementById("vidFileInput").files[0];
+      const thumbFile = document.getElementById("thumbFileInput").files[0];
+      const directUrl = document.getElementById("vidUrlInput").value.trim();
+      const dur = document.getElementById("vidDurInput").value.trim() || "10:00";
+      const msg = document.getElementById("uploadStatusMsg");
+      const btn = document.getElementById("publishBtn");
 
-      return `
-        <div class="pkg-card ${isLocked ? 'locked' : ''} ${isBdt ? 'bn-font' : ''}">
-          <div class="btc-seal">₿</div>
-          <div class="pkg-top">
-            <span class="pkg-badge">VIP ${pkg.vip}</span>
-            <span class="pkg-price">${sym}${pkg.price.toLocaleString()}</span>
-          </div>
-          <div class="pkg-stats">
-            <div class="pkg-stat">
-              <small>${isBdt ? 'দৈনিক লাভ (৭টায়)' : 'Daily Profit (7 AM)'}</small>
-              <strong style="color:#059669;">${sym}${pkg.daily}</strong>
-            </div>
-            <div class="pkg-stat">
-              <small>${isBdt ? 'মেয়াদ' : 'Validity'}</small>
-              <strong>${isBdt ? '৩০ দিন (১ মাস)' : '30 Days (1 Mo)'}</strong>
-            </div>
-            <div class="pkg-stat">
-              <small>${isBdt ? 'মোট আয়' : 'Total Return'}</small>
-              <strong>${sym}${totalReturn}</strong>
-            </div>
-          </div>
+      if (!title) return alert("Please enter a video title!");
+      if (!file && !directUrl) return alert("Select a video from gallery or paste a direct MP4 link!");
 
-          ${isLocked ? `
-            <div class="mining-drum-wrap">
-              <div class="drum-tank">
-                <div class="drum-liquid" style="height:${cyclePct.toFixed(1)}%;"></div>
-                <div class="drum-pct-label">${cyclePct.toFixed(0)}%</div>
-              </div>
-              <div class="mining-meta">
-                <div style="font-weight:800; font-size:12.5px;">
-                  ${isBdt ? '⚡ লাইভ মাইনিং চালু আছে...' : '⚡ Live Mining Active...'}
-                </div>
-                <div>${isBdt ? `এখন পর্যন্ত জমা: <strong>${sym}${minedSoFar}</strong> / ${sym}${pkg.daily}` : `Mined Today: <strong>${sym}${minedSoFar}</strong> / ${sym}${pkg.daily}`}</div>
-                <div style="font-size:10.5px; color:#047857;">
-                  ${isBdt ? 'সকাল ৭:০০ টায় ড্রাম ফুল হয়ে একাউন্টে যোগ হবে' : 'Tank fills 100% & credits at 7:00 AM'}
-                </div>
-              </div>
-            </div>
-            <button class="pkg-buy-btn locked-btn" disabled>
-              ${isBdt ? '🔒 প্যাকেজ চালু আছে (লকড)' : '🔒 Active Package (Locked)'}
-            </button>
-            <div class="timer-strip" data-bn="${isBdt}" data-expiry="${activeInfo.expiry}">
-              ⏳ ${isBdt ? 'বাকি সময়:' : 'Time Left:'} ${formatCountdown(activeInfo.expiry - Date.now(), isBdt)}
-            </div>
-          ` : `
-            <button class="pkg-buy-btn" onclick="buyPackage('${pkg.id}', '${currentPkgType}')">
-              ${isBdt ? `এখনই কিনুন (${sym}${pkg.price})` : `Buy Now (${sym}${pkg.price})`}
-            </button>
-          `}
-        </div>
-      `;
-    }).join("");
-  }
+      btn.disabled = true;
+      let finalSrc = directUrl;
+      let finalThumb = capturedThumb || "";
 
-  setInterval(() => {
-    document.querySelectorAll(".timer-strip").forEach(el => {
-      const exp = Number(el.dataset.expiry);
-      const isBn = el.dataset.bn === "true";
-      el.textContent = `⏳ ${isBn ? 'বাকি সময়:' : 'Time Left:'} ` + formatCountdown(exp - Date.now(), isBn);
-    });
-  }, 1000);
+      if (thumbFile) finalThumb = await readImage(thumbFile);
 
-  function maskUsername(u) {
-    const raw = (u || fullName).replace(/\s+/g, "").toLowerCase();
-    if (raw.length <= 4) return "@" + raw + "***";
-    return "@" + raw.slice(0, 3) + "****" + raw.slice(-2);
-  }
+      if (file && CLOUDINARY_CLOUD_NAME && CLOUDINARY_UPLOAD_PRESET) {
+        msg.innerText = "Uploading to cloud...";
+        document.getElementById("uploadProgressBg").style.display = "block";
+        try {
+          const cloudUrl = await uploadCloudinary(file, (pct) => {
+            document.getElementById("uploadProgressFill").style.width = pct + "%";
+            msg.innerText = `Uploading... ${pct}%`;
+          });
+          finalSrc = cloudUrl;
+          if (!finalThumb) finalThumb = cloudUrl.replace(/\.[^/.]+$/, ".jpg");
+        } catch (err) {
+          btn.disabled = false;
+          return alert("Cloud upload failed! Check Cloudinary config.");
+        }
+      }
 
-  function buyPackage(id, type) {
-    const pkg = (type === "BDT" ? BDT_PACKAGES : USDT_PACKAGES).find(p => p.id === id);
-    if (!pkg) return;
-
-    if (type === "BDT") {
-      if (state.bdtBalance < pkg.price) return showToast("❌ পর্যাপ্ত BDT ব্যালেন্স নেই!");
-      state.bdtBalance -= pkg.price;
-    } else {
-      if (state.usdBalance < pkg.price) return showToast("❌ Insufficient USDT balance!");
-      state.usdBalance -= pkg.price;
-    }
-
-    const expiry = Date.now() + 30 * 24 * 60 * 60 * 1000;
-    state.activePackages[id] = {
-      id, type, daily: pkg.daily, vip: pkg.vip, price: pkg.price,
-      expiry, totalEarned: 0, daysCredited: 0, boughtAt: Date.now()
-    };
-    state.packageHistory.unshift({
-      pkgId: id, vip: pkg.vip, type, price: pkg.price, daily: pkg.daily,
-      boughtAt: new Date().toLocaleString(), expiry
-    });
-    if (pkg.vip > state.vipLevel) state.vipLevel = pkg.vip;
-    saveState();
-
-    // Broadcast live purchase to Firebase
-    if (db) {
-      db.ref("livePurchases").push({
-        vip: "VIP " + pkg.vip,
-        amt: (type === "BDT" ? "৳" : "$") + pkg.price.toLocaleString(),
-        user: maskUsername(tgUser.username || fullName)
-      }).catch(() => {});
-    }
-
-    renderPackages();
-    showToast(type === "BDT" ? `🎉 VIP ${pkg.vip} প্যাকেজ ও মাইনিং চালু হয়েছে!` : `🎉 VIP ${pkg.vip} Package & Mining Started!`);
-  }
-
-  function creditActivePackages(isAuto = false) {
-    let bdtGain = 0, usdGain = 0;
-    const nowStr = new Date().toLocaleString();
-
-    Object.keys(state.activePackages).forEach(key => {
-      const p = state.activePackages[key];
-      if (p && p.expiry > Date.now()) {
-        if (p.type === "BDT") bdtGain += p.daily;
-        else usdGain += p.daily;
-
-        p.totalEarned = (Number(p.totalEarned) || 0) + Number(p.daily);
-        p.daysCredited = (Number(p.daysCredited) || 0) + 1;
-
-        state.packageEarnings.unshift({
-          pkgId: key,
-          vip: p.vip,
-          type: p.type,
-          amount: p.daily,
-          date: nowStr
+      if (FIREBASE_DB_URL) {
+        await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/videos.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, category: cat, src: finalSrc, thumb: finalThumb, duration: dur })
+        });
+      } else {
+        await saveLocal({
+          id: "loc_" + Date.now(),
+          title,
+          category: cat,
+          src: finalSrc,
+          blobFile: (!CLOUDINARY_CLOUD_NAME && file) ? file : null,
+          thumb: finalThumb,
+          duration: dur
         });
       }
-    });
 
-    if (bdtGain === 0 && usdGain === 0) {
-      if (!isAuto) showToast("⚠️ No active packages found!");
-      return;
+      msg.innerText = "Published successfully!";
+      document.getElementById("vidTitleInput").value = "";
+      document.getElementById("vidFileInput").value = "";
+      document.getElementById("thumbFileInput").value = "";
+      document.getElementById("vidUrlInput").value = "";
+      capturedThumb = "";
+      btn.disabled = false;
+
+      await loadVideos();
+      renderAdminList();
     }
 
-    state.bdtBalance += bdtGain;
-    state.usdBalance += usdGain;
-    saveState();
-    if (!isAuto) {
-      showToast(`☀️ 7:00 AM Profit Credited: +৳${bdtGain} / +$${usdGain.toFixed(2)}`);
-    }
-  }
-
-  function simulate7AmProfit() {
-    creditActivePackages(false);
-  }
-
-  function autoClaimDaily7AmIfDue() {
-    const cycleKey = get7AmCycleKey();
-    if (!state.lastAutoClaimCycle) {
-      state.lastAutoClaimCycle = cycleKey;
-      saveState();
-      return;
-    }
-    if (state.lastAutoClaimCycle !== cycleKey) {
-      state.lastAutoClaimCycle = cycleKey;
-      creditActivePackages(true);
-    }
-  }
-
-  // ================= DEPOSIT SYSTEM (REAL ADDRESSES + FIREBASE LOG) =================
-  const TRC_ADDR = "TV3HELNaQjDpSWvhHEmwzAytYKbMVXVoVu";
-  const EVM_ADDR = "0x3bcc7dc3fd88f56bb6aa8f930877b8aa72a9e1e9";
-
-  const DEPOSIT_METHODS = [
-    { name: "BEP20-USDT", addr: EVM_ADDR },
-    { name: "TRC20-USDT", addr: TRC_ADDR },
-    { name: "BNB", addr: EVM_ADDR },
-    { name: "TRX", addr: TRC_ADDR },
-    { name: "BEP20-USDC", addr: EVM_ADDR },
-    { name: "POLYGON-USDT", addr: EVM_ADDR },
-    { name: "ETH-USDT", addr: EVM_ADDR },
-    { name: "POLYGON-USDC", addr: EVM_ADDR },
-    { name: "ETH-USDC", addr: EVM_ADDR },
-    { name: "ETH", addr: EVM_ADDR },
-    { name: "POLYGON", addr: EVM_ADDR }
-  ];
-
-  let selectedNetIdx = 0;
-
-  function renderDepositMethods() {
-    document.getElementById("depositNetGrid").innerHTML = DEPOSIT_METHODS.map((m, i) => `
-      <button class="net-btn ${i === selectedNetIdx ? 'active' : ''}" onclick="selectDepositNet(${i})">${m.name}</button>
-    `).join("");
-    document.getElementById("selectedNetName").textContent = DEPOSIT_METHODS[selectedNetIdx].name;
-    document.getElementById("depositAddressCode").textContent = DEPOSIT_METHODS[selectedNetIdx].addr;
-  }
-  function selectDepositNet(idx) { selectedNetIdx = idx; renderDepositMethods(); }
-  function copyDepositAddress() {
-    navigator.clipboard?.writeText(DEPOSIT_METHODS[selectedNetIdx].addr);
-    showToast("✅ Address copied to clipboard!");
-  }
-  function submitDeposit() {
-    const amt = parseFloat(document.getElementById("depAmount").value);
-    const txid = document.getElementById("depTxid").value.trim();
-    if (!amt || amt < 3) return showToast("⚠️ Minimum deposit is $3.00!");
-    if (txid.length < 4) return showToast("⚠️ Enter a valid Transaction Hash!");
-
-    const rec = {
-      userId: tgUser.id,
-      userName: fullName,
-      method: DEPOSIT_METHODS[selectedNetIdx].name,
-      amount: amt,
-      txid,
-      date: new Date().toLocaleString(),
-      status: "Completed"
-    };
-
-    state.usdBalance += amt;
-    state.bdtBalance += amt * 120;
-    state.deposits.unshift(rec);
-    saveState();
-
-    if (db) db.ref("deposits").push(rec).catch(() => {});
-
-    document.getElementById("depAmount").value = "";
-    document.getElementById("depTxid").value = "";
-    showToast(`✅ $${amt} Deposit Submitted! Processing within 1-2 hours.`);
-  }
-  renderDepositMethods();
-
-  // ================= WITHDRAW SYSTEM =================
-  let withdrawMode = "USDT";
-
-  function isWithdrawClosedToday() {
-    if (state.testFriSat) return true;
-    const day = new Date().getDay();
-    return day === 5 || day === 6;
-  }
-
-  function checkWithdrawAvailability() {
-    const closed = isWithdrawClosedToday();
-    document.getElementById("fridayClosedBox").style.display = closed ? "block" : "none";
-    document.getElementById("withdrawFormCard").style.opacity = closed ? "0.55" : "1";
-  }
-
-  function toggleTestFriSat() {
-    state.testFriSat = !state.testFriSat;
-    saveState();
-    checkWithdrawAvailability();
-    showToast(state.testFriSat ? "Fri/Sat Closed Mode ON" : "Normal Open Mode ON");
-  }
-
-  function switchWithdrawMode(mode) {
-    withdrawMode = mode;
-    document.getElementById("wdTabUsdt").classList.toggle("active", mode === "USDT");
-    document.getElementById("wdTabBdt").classList.toggle("active", mode === "BDT");
-
-    const sel = document.getElementById("wdMethod");
-    const card = document.getElementById("withdrawFormCard");
-
-    if (mode === "USDT") {
-      card.classList.remove("bn-font");
-      sel.innerHTML = `<option value="BEP20-USDT">BEP20-USDT</option><option value="ETH">ETH</option><option value="TRX">TRX</option>`;
-      document.getElementById("wdPageHeading").textContent = "Withdraw Funds";
-      document.getElementById("wdMethodLabel").textContent = "Select Withdrawal Method";
-      document.getElementById("wdAccountLabel").textContent = "Wallet Address";
-      document.getElementById("wdAccount").placeholder = "Enter your wallet address";
-      document.getElementById("wdAmountLabel").textContent = "Amount (Minimum $1)";
-      document.getElementById("wdAmount").placeholder = "Enter amount";
-      document.getElementById("wdFeeCaption").textContent = "Service Fee (5%):";
-      document.getElementById("wdNetCaption").textContent = "Net Receive:";
-      document.getElementById("wdPinLabel").textContent = "6-Digit Security Password";
-      document.getElementById("wdSubmitBtn").textContent = "Submit Withdrawal";
-    } else {
-      card.classList.add("bn-font");
-      sel.innerHTML = `<option value="bKash">বিকাশ (bKash)</option><option value="Nagad">নগদ (Nagad)</option>`;
-      document.getElementById("wdPageHeading").textContent = "BDT উত্তোলন";
-      document.getElementById("wdMethodLabel").textContent = "পেমেন্ট মেথড সিলেক্ট করুন";
-      document.getElementById("wdAccountLabel").textContent = "বিকাশ / নগদ নাম্বার";
-      document.getElementById("wdAccount").placeholder = "আপনার পার্সোনাল নাম্বার দিন";
-      document.getElementById("wdAmountLabel").textContent = "পরিমাণ (সর্বনিম্ন ১০০ টাকা)";
-      document.getElementById("wdAmount").placeholder = "টাকার পরিমাণ লিখুন";
-      document.getElementById("wdFeeCaption").textContent = "সার্ভিস ফি (৫%):";
-      document.getElementById("wdNetCaption").textContent = "আপনি পাবেন:";
-      document.getElementById("wdPinLabel").textContent = "৬ সংখ্যার সিকিউরিটি পাসওয়ার্ড";
-      document.getElementById("wdSubmitBtn").textContent = "উত্তোলন কনফার্ম করুন";
-    }
-    updateWithdrawFee();
-  }
-  switchWithdrawMode("USDT");
-
-  function updateWithdrawFee() {
-    const val = parseFloat(document.getElementById("wdAmount").value) || 0;
-    const sym = withdrawMode === "USDT" ? "$" : "৳";
-    document.getElementById("wdFeeText").textContent = sym + (val * 0.05).toFixed(2);
-    document.getElementById("wdNetText").textContent = sym + (val * 0.95).toFixed(2);
-  }
-
-  function submitWithdraw() {
-    if (isWithdrawClosedToday()) return openSubpage("closedNotice");
-    if (!state.securityPin) {
-      showToast("🔐 Please set your Security Password first!");
-      return openSubpage("security");
+    function uploadCloudinary(file, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+        xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`, true);
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+        };
+        xhr.onload = () => {
+          if (xhr.status === 200) resolve(JSON.parse(xhr.responseText).secure_url);
+          else reject(xhr.responseText);
+        };
+        xhr.onerror = () => reject("Network Error");
+        xhr.send(fd);
+      });
     }
 
-    const amt = parseFloat(document.getElementById("wdAmount").value);
-    const acc = document.getElementById("wdAccount").value.trim();
-    const pin = document.getElementById("wdPin").value.trim();
-    const method = document.getElementById("wdMethod").value;
-
-    if (!acc) return showToast(withdrawMode === "BDT" ? "⚠️ একাউন্ট নাম্বার দিন!" : "⚠️ Enter wallet address!");
-    if (withdrawMode === "USDT") {
-      if (!amt || amt < 1) return showToast("⚠️ Minimum withdrawal is $1!");
-      if (state.usdBalance < amt) return showToast("❌ Insufficient USDT balance!");
-    } else {
-      if (!amt || amt < 100) return showToast("⚠️ সর্বনিম্ন উত্তোলন ১০০ টাকা!");
-      if (state.bdtBalance < amt) return showToast("❌ পর্যাপ্ত BDT ব্যালেন্স নেই!");
-    }
-    if (pin !== state.securityPin) return showToast("❌ Invalid Security Password!");
-
-    if (withdrawMode === "USDT") state.usdBalance -= amt;
-    else state.bdtBalance -= amt;
-
-    const wdRec = {
-      userId: tgUser.id,
-      userName: fullName,
-      method, account: acc, amount: amt, net: (amt * 0.95).toFixed(2),
-      currency: withdrawMode, date: new Date().toLocaleString(), status: "Pending"
-    };
-
-    state.withdrawals.unshift(wdRec);
-    saveState();
-
-    if (db) db.ref("withdrawals").push(wdRec).catch(() => {});
-
-    document.getElementById("wdAmount").value = "";
-    document.getElementById("wdPin").value = "";
-    updateWithdrawFee();
-    showToast(withdrawMode === "BDT" ? "✅ উত্তোলন রিকোয়েস্ট পাঠানো হয়েছে!" : "✅ Withdrawal Request Submitted!");
-  }
-
-  // ================= SLOW & SMOOTH QUOTEX-STYLE MARKET =================
-  let tradeAnimFrame = null;
-  let currentTfSec = 60;
-  let livePrice = 96420.50;
-  let activeTrade = null;
-  let cachedBinance1m = null;
-
-  function seededRandom(seed) {
-    const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
-    return x - Math.floor(x);
-  }
-
-  async function tryFetchRealBtc1m() {
-    try {
-      const res = await fetch("https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=26");
-      if (!res.ok) return;
-      const raw = await res.json();
-      cachedBinance1m = raw.map(k => ({
-        o: parseFloat(k[1]), h: parseFloat(k[2]), l: parseFloat(k[3]), c: parseFloat(k[4])
-      }));
-    } catch (e) { cachedBinance1m = null; }
-  }
-
-  function getSmoothCandles(tfSec, count = 24, applySmartHouseEdge = false) {
-    const nowMs = Date.now();
-    const tfMs = tfSec * 1000;
-    const nowBucket = Math.floor(nowMs / tfMs);
-    const phase = (nowMs % tfMs) / tfMs;
-
-    if (tfSec === 60 && cachedBinance1m && cachedBinance1m.length >= count) {
-      const copy = cachedBinance1m.slice(-count).map(c => ({ ...c }));
-      const last = copy[copy.length - 1];
-      const slowWave = Math.sin(nowMs / 3600) * 11 + Math.cos(nowMs / 6200) * 7;
-      last.c = +(last.c + slowWave).toFixed(2);
-      last.h = Math.max(last.h, last.c);
-      last.l = Math.min(last.l, last.c);
-      return copy;
-    }
-
-    const candles = [];
-    const volatility = tfSec === 5 ? 16 : tfSec === 30 ? 48 : 95;
-    let price = 96200 + (seededRandom(Math.floor(nowBucket / 120)) - 0.5) * 240;
-
-    for (let i = count - 1; i >= 0; i--) {
-      const b = nowBucket - i;
-      const r1 = seededRandom(b * 3 + tfSec);
-      const r2 = seededRandom(b * 7 + tfSec);
-      const r3 = seededRandom(b * 11 + tfSec);
-      const open = price;
-      let targetDelta = (r1 - 0.49) * volatility;
-      if (Math.abs(targetDelta) < volatility * 0.22 && tfSec >= 30) {
-        targetDelta = (r1 >= 0.5 ? 1 : -1) * volatility * 0.35;
-      }
-
-      let close = open + targetDelta;
-
-      if (i === 0) {
-        const waveSpeed = tfSec === 60 ? 3400 : tfSec === 30 ? 1800 : 850;
-        const osc = Math.sin(phase * Math.PI * 2 + b) * (volatility * 0.18)
-                  + Math.sin(nowMs / waveSpeed) * (volatility * 0.08);
-        close = open + targetDelta * phase + osc;
-
-        if (applySmartHouseEdge && activeTrade) {
-          const remMs = activeTrade.endsAt - nowMs;
-          if (remMs < 2200 && remMs > 0) {
-            const nudge = activeTrade.dir === "UP" ? -Math.abs(volatility * 0.25) : Math.abs(volatility * 0.25);
-            if (seededRandom(activeTrade.seed) < 0.72) {
-              close = activeTrade.entry + nudge * (1 - remMs / 2200);
-            }
-          }
-        }
-      }
-
-      const wickUp = r2 * (volatility * 0.32);
-      const wickDn = r3 * (volatility * 0.32);
-      const high = Math.max(open, close) + (i === 0 ? wickUp * phase : wickUp);
-      const low = Math.min(open, close) - (i === 0 ? wickDn * phase : wickDn);
-      candles.push({ o: open, h: high, l: low, c: close });
-      price = open + targetDelta;
-    }
-    return candles;
-  }
-
-  function renderChartToCanvas(canvasId, priceElId, tfSec, isTradingMode) {
-    const canvas = document.getElementById(canvasId);
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const dpr = window.devicePixelRatio || 1;
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    if (w === 0 || h === 0) return;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.scale(dpr, dpr);
-
-    const candles = getSmoothCandles(tfSec, 24, isTradingMode);
-    const currentC = candles[candles.length - 1];
-    livePrice = currentC.c;
-
-    const priceEl = document.getElementById(priceElId);
-    if (priceEl) {
-      priceEl.textContent = "$" + livePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      priceEl.style.color = currentC.c >= currentC.o ? "#10b981" : "#ef4444";
-    }
-
-    ctx.fillStyle = "#0b101d";
-    ctx.fillRect(0, 0, w, h);
-
-    let minP = Infinity, maxP = -Infinity;
-    candles.forEach(c => { minP = Math.min(minP, c.l); maxP = Math.max(maxP, c.h); });
-    const pad = (maxP - minP) * 0.16 || 15;
-    minP -= pad; maxP += pad;
-
-    const toY = p => h - ((p - minP) / (maxP - minP)) * (h - 28) - 14;
-
-    ctx.strokeStyle = "rgba(148,163,184,0.1)";
-    ctx.lineWidth = 1;
-    for (let g = 1; g <= 5; g++) {
-      const gy = (h / 6) * g;
-      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-    }
-
-    const colW = (w - 64) / candles.length;
-    const bodyW = Math.max(5, colW * 0.62);
-
-    candles.forEach((c, idx) => {
-      const x = 10 + idx * colW + colW / 2;
-      const isUp = c.c >= c.o;
-      const color = isUp ? "#00c878" : "#ff4b55";
-
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(x, toY(c.h));
-      ctx.lineTo(x, toY(c.l));
-      ctx.stroke();
-
-      const yO = toY(c.o), yC = toY(c.c);
-      const top = Math.min(yO, yC);
-      const rectH = Math.max(3, Math.abs(yC - yO));
-      ctx.fillStyle = color;
-      ctx.fillRect(x - bodyW / 2, top, bodyW, rectH);
-    });
-
-    const py = toY(livePrice);
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = "#fbbf24";
-    ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = "#fbbf24";
-    ctx.fillRect(w - 62, py - 10, 60, 20);
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "bold 10px Inter";
-    ctx.fillText(livePrice.toFixed(1), w - 58, py + 3.5);
-
-    if (isTradingMode && activeTrade) {
-      const ey = toY(activeTrade.entry);
-      ctx.strokeStyle = activeTrade.dir === "UP" ? "#34d399" : "#f87171";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, ey); ctx.lineTo(w, ey); ctx.stroke();
-
-      const rem = Math.max(0, Math.ceil((activeTrade.endsAt - Date.now()) / 1000));
-      const statusBox = document.getElementById("activeTradeStatus");
-      if (statusBox) {
-        statusBox.style.display = "flex";
-        statusBox.innerHTML = `
-          <span>Active: <strong>${activeTrade.dir}</strong> @ $${activeTrade.entry.toFixed(2)} ($${activeTrade.amount})</span>
-          <strong style="color:#fde047;">${rem}s</strong>
+    function renderAdminList() {
+      const box = document.getElementById("adminVideoList");
+      box.innerHTML = "";
+      videos.forEach(v => {
+        const row = document.createElement("div");
+        row.className = "admin-item";
+        row.innerHTML = `
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:75%;">${v.title}</span>
+          <button class="btn-del" onclick="deleteVideo('${v.id}')">Delete</button>
         `;
-      }
-      if (Date.now() >= activeTrade.endsAt) resolveActiveTrade();
-    }
-  }
-
-  function startChartLoop(mode) {
-    cancelAnimationFrame(tradeAnimFrame);
-    function loop() {
-      if (!document.getElementById("fullpageOverlay").classList.contains("open")) return;
-      if (mode === "trading") {
-        renderChartToCanvas("tradeCanvas", "liveMarketPrice", currentTfSec, true);
-      } else if (mode === "btcWatch") {
-        renderChartToCanvas("btcWatchCanvas", "watchMarketPrice", 60, false);
-      }
-      tradeAnimFrame = requestAnimationFrame(loop);
-    }
-    loop();
-  }
-
-  function setTimeframe(sec) {
-    currentTfSec = sec;
-    document.querySelectorAll(".tf-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.tf) === sec));
-  }
-
-  function placeTrade(dir) {
-    if (activeTrade) return showToast("⏳ Wait for current trade to finish!");
-    const amt = parseFloat(document.getElementById("tradeAmountInput").value);
-    if (!amt || amt < 1) return showToast("⚠️ Minimum trade amount is $1!");
-    if (state.usdBalance < amt) return showToast("❌ Insufficient USDT balance!");
-
-    state.usdBalance -= amt;
-    saveState();
-
-    activeTrade = {
-      dir, entry: livePrice, amount: amt, tf: currentTfSec,
-      seed: Math.floor(Date.now() / 1000), endsAt: Date.now() + currentTfSec * 1000
-    };
-    showToast(`🚀 ${dir} Trade Placed ($${amt}) • ${currentTfSec}s`);
-  }
-
-  function resolveActiveTrade() {
-    const t = activeTrade;
-    activeTrade = null;
-    const statusBox = document.getElementById("activeTradeStatus");
-    if (statusBox) statusBox.style.display = "none";
-
-    const won = (t.dir === "UP" && livePrice > t.entry) || (t.dir === "DOWN" && livePrice < t.entry);
-    const payout = won ? +(t.amount * 1.85).toFixed(2) : 0;
-    if (won) state.usdBalance += payout;
-
-    state.tradeHistory.unshift({
-      pair: "BTC/USD", dir: t.dir, tf: t.tf + "s", amount: t.amount,
-      entry: t.entry.toFixed(2), exit: livePrice.toFixed(2),
-      result: won ? "WON" : "LOST", payout, date: new Date().toLocaleString()
-    });
-    saveState();
-    showToast(won ? `🎉 Trade WON! +$${payout} credited!` : `📉 Trade Closed (${t.dir === "UP" ? "Price Dropped" : "Price Rose"})`);
-  }
-
-  // ================= FULL-PAGE SUBVIEWS =================
-  function openSubpage(type, skipLoader = false) {
-    const run = () => _renderSubpage(type);
-    if (skipLoader) run();
-    else withMiniLoader(run, 1050);
-  }
-
-  function _renderSubpage(type) {
-    const overlay = document.getElementById("fullpageOverlay");
-    const title = document.getElementById("subpageTitle");
-    const body = document.getElementById("subpageBody");
-
-    overlay.classList.remove("dark-mode");
-    cancelAnimationFrame(tradeAnimFrame);
-
-    if (type === "closedNotice") {
-      title.textContent = "Withdrawal Notice";
-      body.innerHTML = `
-        <div class="closed-notice" style="margin-top:20px;">
-          <div style="font-size:48px; margin-bottom:10px;">🗓️</div>
-          <h3>Company Closed Today!</h3>
-          <p style="margin-top:8px; font-size:14px; line-height:1.6;">
-            Withdrawals are closed every Friday and Saturday. Please return on Sunday to withdraw your funds.
-          </p>
-        </div>
-      `;
+        box.appendChild(row);
+      });
     }
 
-    else if (type === "trading") {
-      overlay.classList.add("dark-mode");
-      title.textContent = "Quotex Pro Trading";
-      body.innerHTML = `
-        <div class="trade-top-bar">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:20px;">🇺🇸</span>
-            <div>
-              <div style="font-size:13px; font-weight:800;">USA Market • BTC/USD</div>
-              <div style="font-size:10.5px; color:#94a3b8;">Quotex Live Feed • 85% Payout</div>
-            </div>
-          </div>
-          <div id="liveMarketPrice" style="font-size:17px; font-weight:900; color:#10b981;">$96,420.50</div>
-        </div>
-
-        <div class="tf-bar">
-          <button class="tf-btn ${currentTfSec===5?'active':''}" data-tf="5" onclick="setTimeframe(5)">5s Candle</button>
-          <button class="tf-btn ${currentTfSec===30?'active':''}" data-tf="30" onclick="setTimeframe(30)">30s Candle</button>
-          <button class="tf-btn ${currentTfSec===60?'active':''}" data-tf="60" onclick="setTimeframe(60)">1m Candle</button>
-        </div>
-
-        <div id="activeTradeStatus" class="active-trade-pill" style="display:none;"></div>
-
-        <div class="chart-box">
-          <canvas id="tradeCanvas"></canvas>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; font-size:12px; color:#94a3b8; margin-bottom:6px;">
-          <span>Trade Amount (Minimum $1)</span>
-          <span>Balance: <strong style="color:#fff;">$${Number(state.usdBalance).toFixed(2)}</strong></span>
-        </div>
-        <input type="number" id="tradeAmountInput" class="input-box" style="background:#111827; border-color:#334155; color:#fff; margin-bottom:10px;" value="1" min="1" />
-
-        <div class="trade-controls">
-          <button class="btn-call" onclick="placeTrade('UP')">▲ UP (Higher)</button>
-          <button class="btn-put" onclick="placeTrade('DOWN')">▼ DOWN (Lower)</button>
-        </div>
-      `;
-      tryFetchRealBtc1m();
-      overlay.classList.add("open");
-      startChartLoop("trading");
-      return;
-    }
-
-    else if (type === "btcWatch") {
-      overlay.classList.add("dark-mode");
-      title.textContent = "Bitcoin 1m Live Market";
-      body.innerHTML = `
-        <div class="trade-top-bar">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:20px; color:#fbbf24; font-weight:900;">₿</span>
-            <div>
-              <div style="font-size:13px; font-weight:800;">BTC / USD • 1m Market</div>
-              <div style="font-size:10.5px; color:#94a3b8;">Watch-Only Live Price Tracker</div>
-            </div>
-          </div>
-          <div id="watchMarketPrice" style="font-size:17px; font-weight:900; color:#10b981;">$96,420.50</div>
-        </div>
-
-        <div class="chart-box">
-          <canvas id="btcWatchCanvas"></canvas>
-        </div>
-
-        <div style="background:#111827; border:1px solid #1e293b; border-radius:14px; padding:14px; font-size:12.5px; color:#cbd5e1; line-height:1.6;">
-          <strong style="color:#fbbf24;">1-Minute Bitcoin Live Monitor:</strong><br/>
-          This market box displays real-time synchronized 1-minute Bitcoin candlestick movements so you can track whether Bitcoin is trending Up or Down. Betting is disabled on this monitor screen.
-        </div>
-      `;
-      tryFetchRealBtc1m();
-      overlay.classList.add("open");
-      startChartLoop("btcWatch");
-      return;
-    }
-
-    else if (type === "vipTask") {
-      title.textContent = state.taskLang === "bn" ? "ভিআইপি টাস্ক সেন্টার" : "VIP Task Center";
-      renderVipTaskPage(body);
-    }
-
-    else if (type === "pkgRecord") {
-      title.textContent = "Package Record";
-      const activeList = Object.values(state.activePackages || {});
-      const totalBdtEarned = (state.packageEarnings || [])
-        .filter(e => e.type === "BDT")
-        .reduce((s, e) => s + Number(e.amount || 0), 0);
-      const totalUsdEarned = (state.packageEarnings || [])
-        .filter(e => e.type === "USDT")
-        .reduce((s, e) => s + Number(e.amount || 0), 0);
-
-      body.innerHTML = `
-        <div class="rec-summary-grid">
-          <div class="rec-sum-card green">
-            <small>Total USDT Package Income</small>
-            <strong>$${totalUsdEarned.toFixed(2)}</strong>
-          </div>
-          <div class="rec-sum-card">
-            <small>Total BDT Package Income</small>
-            <strong>৳${totalBdtEarned.toFixed(0)}</strong>
-          </div>
-        </div>
-
-        <div class="card">
-          <h4 style="font-size:14px; margin-bottom:10px; color:#0f172a;">📦 Income Breakdown by Package</h4>
-          ${activeList.length ? activeList.map(p => {
-            const sym = p.type === "BDT" ? "৳" : "$";
-            const earned = Number(p.totalEarned || 0).toFixed(p.type === "BDT" ? 0 : 2);
-            const days = Number(p.daysCredited || 0);
-            const active = p.expiry > Date.now();
-            return `
-              <div style="border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px; background:#f8fafc;">
-                <div style="display:flex; justify-content:space-between; font-weight:800; font-size:13.5px;">
-                  <span>VIP ${p.vip} (${p.type} • ${sym}${p.price})</span>
-                  <span style="color:#059669;">Earned: ${sym}${earned}</span>
-                </div>
-                <div style="font-size:11.5px; color:#64748b; margin-top:4px; display:flex; justify-content:space-between;">
-                  <span>Daily: ${sym}${p.daily} • Credited: ${days} days</span>
-                  <span style="color:${active?'#2563eb':'#ef4444'}; font-weight:700;">${active ? 'Running' : 'Ended'}</span>
-                </div>
-              </div>
-            `;
-          }).join("") : `<p style="font-size:12.5px; color:#64748b; text-align:center; padding:10px;">No active package records yet.</p>`}
-        </div>
-
-        <div class="card">
-          <h4 style="font-size:14px; margin-bottom:10px; color:#0f172a;">🕒 Daily Profit Credit Logs (7:00 AM)</h4>
-          ${state.packageEarnings.length ? state.packageEarnings.map(e => {
-            const sym = e.type === "BDT" ? "৳" : "$";
-            return `
-              <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px dashed var(--border);">
-                <div>
-                  <div style="font-weight:700; font-size:13px;">VIP ${e.vip} (${e.type}) Daily Profit</div>
-                  <div style="font-size:11px; color:#64748b;">${e.date}</div>
-                </div>
-                <strong style="color:#059669; font-size:14px;">+${sym}${e.amount}</strong>
-              </div>
-            `;
-          }).join("") : `<p style="font-size:12.5px; color:#64748b; text-align:center; padding:14px;">No daily profits credited yet. Profits credit every day at 7:00 AM.</p>`}
-        </div>
-      `;
-    }
-
-    else if (type === "security") {
-      title.textContent = "Security Password";
-      if (!state.securityPin) {
-        body.innerHTML = `
-          <div class="card">
-            <p style="font-size:13px; color:#64748b; margin-bottom:14px;">
-              Set a 6-digit Security Password to protect your withdrawals and account funds.
-            </p>
-            <label class="form-label">New 6-Digit Security Password</label>
-            <input type="password" maxlength="6" id="newPin1" class="input-box" placeholder="e.g. 123456" />
-            <label class="form-label">Confirm Security Password</label>
-            <input type="password" maxlength="6" id="newPin2" class="input-box" placeholder="Re-enter 6-digit PIN" />
-            <button class="btn-big btn-deposit" style="width:100%;" onclick="saveNewPin()">Save Security Password</button>
-          </div>
-        `;
+    async function deleteVideo(id) {
+      if (!confirm("Delete this video?")) return;
+      if (FIREBASE_DB_URL && !id.startsWith("d")) {
+        await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/videos/${id}.json`, { method: "DELETE" });
       } else {
-        body.innerHTML = `
-          <div class="card">
-            <p style="font-size:13px; color:#059669; margin-bottom:14px; font-weight:700;">
-              ✅ Your Security Password is active. Enter your old password to change it:
-            </p>
-            <label class="form-label">Old Password</label>
-            <input type="password" maxlength="6" id="oldPin" class="input-box" placeholder="Current 6-digit password" />
-            <label class="form-label">New Password (6 Digits)</label>
-            <input type="password" maxlength="6" id="chgPin1" class="input-box" placeholder="New 6-digit password" />
-            <label class="form-label">Confirm Password</label>
-            <input type="password" maxlength="6" id="chgPin2" class="input-box" placeholder="Confirm new password" />
-            <button class="btn-big btn-deposit" style="width:100%;" onclick="changeExistingPin()">Update Password</button>
-          </div>
-        `;
+        await deleteLocal(id);
       }
+      await loadVideos();
+      renderAdminList();
     }
 
-    else if (type === "leaderboard") {
-      title.textContent = "🏆 VIP Leaderboard";
-      const demoUsers = [
-        { name: "Ariful Islam", vip: 8, balance: 420.50 },
-        { name: "Tanvir Hasan", vip: 6, balance: 210.00 },
-        { name: "Nadia Rahman", vip: 5, balance: 145.00 },
-        { name: "Mehedi Hasan", vip: 4, balance: 112.00 },
-        { name: "Farhan Khan", vip: 3, balance: 85.00 },
-        { name: "Sadia Akter", vip: 3, balance: 62.00 },
-        { name: "Rashedul Karim", vip: 2, balance: 50.00 },
-        { name: "Kamrul Islam", vip: 2, balance: 24.00 },
-        { name: "Shakib Al", vip: 2, balance: 10.00 },
-        { name: "Imran Hossain", vip: 1, balance: 12.00 }
-      ];
+    loadVideos();
+  </script>
 
-      const realOthers = firebaseUsersCache.filter(u => String(u.id) !== String(tgUser.id));
-      const combined = [
-        ...demoUsers,
-        ...realOthers,
-        { name: fullName + " (You)", vip: state.vipLevel, balance: Number(state.usdBalance), isMe: true }
-      ].sort((a, b) => (b.vip - a.vip) || (b.balance - a.balance)).slice(0, 10);
-
-      body.innerHTML = `
-        <div class="lb-prize-banner">
-          <div style="font-size:18px; font-weight:800;">$1,000 Grand Prize Pool</div>
-          <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
-            After 20 days, $1,000 will be divided equally among these Top 10 VIP Leaders!
-          </div>
-          <div class="lb-timer" id="lbCountdown">Loading Timer...</div>
-        </div>
-        <div>
-          ${combined.map((u, idx) => `
-            <div class="lb-row ${u.isMe ? 'me' : ''}">
-              <div style="display:flex; align-items:center;">
-                <div class="lb-rank">${idx + 1}</div>
-                <div>
-                  <div style="font-weight:700; font-size:13.5px;">${u.name}</div>
-                  <div style="font-size:11px; color:#b45309; font-weight:700;">VIP ${u.vip}</div>
-                </div>
-              </div>
-              <div style="font-weight:800; color:#059669;">$${Number(u.balance).toFixed(2)}</div>
-            </div>
-          `).join("")}
-        </div>
-      `;
-      updateLeaderboardTimer();
-    }
-
-    else if (type === "tradeHistory") {
-      title.textContent = "Trade History";
-      body.innerHTML = state.tradeHistory.length ? state.tradeHistory.map(t => `
-        <div class="card" style="padding:12px; margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:4px;">
-            <span>${t.pair} • ${t.dir} (${t.tf})</span>
-            <span style="color:${t.result==='WON'?'#059669':'#ef4444'};">${t.result==='WON' ? '+$'+t.payout : '-$'+t.amount} (${t.result})</span>
-          </div>
-          <div style="font-size:11.5px; color:#64748b;">
-            Entry: $${t.entry} → Exit: $${t.exit} • ${t.date}
-          </div>
-        </div>
-      `).join("") : `<div class="card" style="text-align:center; padding:30px; color:#64748b;">No trading history recorded yet.</div>`;
-    }
-
-    else if (type === "pkgHistory") {
-      title.textContent = "Package History";
-      body.innerHTML = state.packageHistory.length ? state.packageHistory.map(p => {
-        const sym = p.type === "BDT" ? "৳" : "$";
-        const active = p.expiry > Date.now();
-        return `
-          <div class="card" style="padding:12px; margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:4px;">
-              <span>VIP ${p.vip} (${p.type})</span>
-              <span style="color:${active?'#059669':'#64748b'};">${active ? 'Active' : 'Expired'}</span>
-            </div>
-            <div style="font-size:12px; color:#334155;">Price: <strong>${sym}${p.price}</strong> • Daily Profit: <strong>${sym}${p.daily}</strong></div>
-            <div style="font-size:11px; color:#64748b; margin-top:4px;">Purchased: ${p.boughtAt}</div>
-          </div>
-        `;
-      }).join("") : `<div class="card" style="text-align:center; padding:30px; color:#64748b;">No package purchase history yet.</div>`;
-    }
-
-    else if (type === "depHistory") {
-      title.textContent = "Deposit History";
-      body.innerHTML = state.deposits.length ? state.deposits.map(d => `
-        <div class="card" style="padding:12px; margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between; font-weight:700;">
-            <span>${d.method}</span>
-            <span style="color:#059669;">+$${d.amount}</span>
-          </div>
-          <div style="font-size:11px; color:#64748b; margin-top:4px;">TxID: ${d.txid} • ${d.status} • ${d.date}</div>
-        </div>
-      `).join("") : `<div class="card" style="text-align:center; padding:30px; color:#64748b;">No deposit history found yet.</div>`;
-    }
-
-    else if (type === "wdHistory") {
-      title.textContent = "Withdraw History";
-      body.innerHTML = state.withdrawals.length ? state.withdrawals.map(w => `
-        <div class="card" style="padding:12px; margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between; font-weight:700;">
-            <span>${w.method} (${w.account})</span>
-            <span style="color:#ef4444;">-${w.amount} ${w.currency}</span>
-          </div>
-          <div style="font-size:11px; color:#64748b; margin-top:4px;">Net: ${w.net} • ${w.status} • ${w.date}</div>
-        </div>
-      `).join("") : `<div class="card" style="text-align:center; padding:30px; color:#64748b;">No withdrawal history found yet.</div>`;
-    }
-
-    else if (type === "refer") {
-      title.textContent = "Refer & Earn";
-      const refLink = `https://t.me/BitVaultProBot?start=${tgUser.id}`;
-      body.innerHTML = `
-        <div class="card" style="background:#eff6ff; border-color:#bfdbfe;">
-          <h4 style="color:#1e3a8a; margin-bottom:6px;">Invite Friends & Earn 10% Commission!</h4>
-          <p style="font-size:13px; color:#334155;">Share your referral link and receive instant bonuses whenever your team deposits or activates VIP packages.</p>
-        </div>
-        <div class="card">
-          <label class="form-label">Your Referral Link</label>
-          <div class="copy-row">
-            <code>${refLink}</code>
-            <button class="copy-btn" onclick="navigator.clipboard?.writeText('${refLink}'); showToast('✅ Referral link copied!');">Copy</button>
-          </div>
-        </div>
-      `;
-    }
-
-    else if (type === "about") {
-      title.textContent = "About Us";
-      body.innerHTML = `
-        <div class="card" style="font-size:13px; line-height:1.7; color:#334155;">
-          <p><strong>BitVault Pro</strong> is a global Bitcoin cloud mining, VIP investment, and live market trading platform launched in 2024 to provide transparent daily returns.</p><br/>
-          <p><strong>How to Deposit:</strong> Open the Deposit tab, choose from 11 supported crypto networks (BEP20-USDT, TRC20, BNB, TRX, etc.), send at least $3, and submit your TxID. Deposits complete within 1–2 hours.</p><br/>
-          <p><strong>How to Withdraw:</strong> Go to Wallet, choose USDT (BEP20/ETH/TRX) or BDT (bKash/Nagad), enter your 6-digit Security Password, and submit. Withdrawals are open Sunday–Thursday and closed Friday & Saturday.</p>
-        </div>
-      `;
-    }
-
-    else if (type === "support") {
-      title.textContent = "24/7 Live Support";
-      body.innerHTML = `
-        <div class="card" style="text-align:center; padding:26px 16px;">
-          <div style="font-size:52px; margin-bottom:10px;">🎧</div>
-          <h4 style="font-size:17px;">Official Telegram Support</h4>
-          <p style="font-size:13px; color:#64748b; margin:8px 0 18px;">Need help with deposits, withdrawals, VIP tasks, or upgrades? Message our support desk anytime.</p>
-          <a href="https://t.me/telegram" target="_blank" style="display:inline-flex; text-decoration:none;" class="btn-big btn-deposit">
-            💬 Chat with Support
-          </a>
-        </div>
-      `;
-    }
-
-    overlay.classList.add("open");
-  }
-
-  // ================= VIP TASK SYSTEM =================
-  const BEP20_TASK_ADDR = "0x3bcc7dc3fd88f56bb6aa8f930877b8aa72a9e1e9";
-
-  function setTaskLang(lang) {
-    state.taskLang = lang;
-    saveState();
-    document.getElementById("subpageTitle").textContent = lang === "bn" ? "ভিআইপি টাস্ক সেন্টার" : "VIP Task Center";
-    renderVipTaskPage(document.getElementById("subpageBody"));
-  }
-
-  function renderVipTaskPage(container) {
-    const bn = state.taskLang === "bn";
-    const langBar = `
-      <div class="task-lang-bar ${bn?'bn-font':''}">
-        <span style="font-size:12px; font-weight:700; color:#475569;">
-          ${bn ? '🌐 ভাষা নির্বাচন করুন:' : '🌐 Task Language:'}
-        </span>
-        <div class="lang-pill-group">
-          <button class="lang-pill ${!bn?'active':''}" onclick="setTaskLang('en')">🇺🇸 English</button>
-          <button class="lang-pill ${bn?'active':''} bn-font" onclick="setTaskLang('bn')">🇧🇩 বাংলা</button>
-        </div>
-      </div>
-    `;
-
-    if (state.taskStatus === "locked") {
-      container.innerHTML = `
-        ${langBar}
-        <div class="card ${bn?'bn-font':''}" style="text-align:center; padding:22px 16px; border:2px solid #c4b5fd;">
-          <div style="font-size:48px; margin-bottom:10px;">🔒</div>
-          <h3 style="font-size:18px; color:#4c1d95; margin-bottom:8px;">
-            ${bn ? 'ভিআইপি টাস্ক লক করা আছে' : 'VIP Tasks Locked'}
-          </h3>
-          <p style="font-size:13px; color:#334155; line-height:1.65; margin-bottom:16px;">
-            ${bn
-              ? 'এখানে এক্সক্লুসিভ <strong>ভিআইপি টাস্ক</strong> পাওয়া যায়! প্রতিটি টাস্ক করে <strong>$0.50 থেকে $50.00</strong> পর্যন্ত আয় করতে পারবেন। এটি শুধুমাত্র VIP মেম্বারদের জন্য—কাজ শুরু করতে হলে আগে $1.00 দিয়ে আনলক করতে হবে।'
-              : 'Exclusive <strong>VIP Tasks</strong> are available here! Earn from <strong>$0.50 up to $50.00</strong> per task. This feature is strictly for VIP members. To unlock and access VIP Tasks, please complete a one-time <strong>$1.00 BEP20</strong> payment.'}
-          </p>
-          <button class="btn-big" style="width:100%; background:linear-gradient(135deg,#7c3aed,#4f46e5);" onclick="showTaskUnlockForm()">
-            ${bn ? '🔓 আনলক করুন ($1.00 BEP20)' : '🔓 Unlock VIP Tasks ($1.00)'}
-          </button>
-        </div>
-
-        <div id="taskUnlockBox" style="display:none;" class="card ${bn?'bn-font':''}">
-          <h4 style="margin-bottom:8px; color:#0f172a;">
-            ${bn ? 'BEP20 এড্রেসে $1.00 পাঠান' : 'Pay $1.00 via BEP20 Network'}
-          </h4>
-          <p style="font-size:12px; color:#64748b; margin-bottom:10px;">
-            ${bn
-              ? 'বিঃদ্রঃ এই $1.00 আপনার অ্যাপ ব্যালেন্স থেকে কাটবে না। নিচের BEP20 এড্রেসে ঠিক $1.00 পাঠিয়ে আপনার Transaction ID নিচে দিয়ে সাবমিট করুন।'
-              : 'Note: This $1.00 is NOT deducted from your app balance. Send exactly <strong>$1.00 (BEP20-USDT)</strong> to the address below, enter your Transaction Hash, and press Submit.'}
-          </p>
-          <label class="form-label">${bn ? 'BEP20 পেমেন্ট এড্রেস' : 'BEP20 Payment Address'}</label>
-          <div class="copy-row">
-            <code>${BEP20_TASK_ADDR}</code>
-            <button class="copy-btn" onclick="navigator.clipboard?.writeText('${BEP20_TASK_ADDR}'); showToast('${bn ? '✅ এড্রেস কপি হয়েছে!' : '✅ BEP20 Address Copied!'}');">Copy</button>
-          </div>
-          <label class="form-label">${bn ? 'ট্রানজেকশন আইডি (TxID)' : 'Transaction Hash / TxID'}</label>
-          <input type="text" id="taskUnlockTxid" class="input-box" placeholder="${bn ? 'আপনার TxID এখানে লিখুন' : 'Paste your $1.00 BEP20 TxID here'}" />
-          <button class="btn-big btn-deposit" style="width:100%;" onclick="submitTaskUnlock()">
-            ${bn ? 'সাবমিট করুন' : 'Submit Activation'}
-          </button>
-        </div>
-      `;
-    } else if (state.taskStatus === "pending") {
-      container.innerHTML = `
-        ${langBar}
-        <div class="card ${bn?'bn-font':''}" style="text-align:center; padding:26px 16px; border:2px solid #fbbf24; background:#fffbeb;">
-          <div style="font-size:48px; margin-bottom:10px;">⏳</div>
-          <h3 style="font-size:18px; color:#92400e; margin-bottom:8px;">
-            ${bn ? 'পেন্ডিং অবস্থায় আছে' : 'Activation Pending Approval'}
-          </h3>
-          <p style="font-size:13px; color:#78350f; line-height:1.6; margin-bottom:14px;">
-            ${bn
-              ? `আপনার $1.00 BEP20 পেমেন্ট (TxID: <code>${state.taskTxid}</code>) পেন্ডিংয়ে চলে গেছে। দয়া করে অপেক্ষা করুন—এডমিন প্যানেল থেকে এপ্রুভ করে দিলে আপনার ভিআইপি টাস্ক আনলক হয়ে যাবে।`
-              : `Your $1.00 BEP20 payment (TxID: <code>${state.taskTxid}</code>) is currently <strong>PENDING</strong>.<br/>Please wait until the Admin Panel verifies and approves your request to unlock VIP Tasks.`}
-          </p>
-          <button onclick="demoAdminApproveTask()" style="border:none; background:#0f172a; color:#fde047; padding:9px 14px; border-radius:10px; font-size:11.5px; font-weight:700; cursor:pointer;">
-            ${bn ? '🧪 ডেমো: এডমিন এপ্রুভাল টেস্ট করুন' : '🧪 Demo: Simulate Admin Approval'}
-          </button>
-        </div>
-      `;
-    } else {
-      container.innerHTML = `
-        ${langBar}
-        <div class="card ${bn?'bn-font':''}" style="background:linear-gradient(135deg,#4c1d95,#7c3aed); color:#fff;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <h3 style="font-size:17px;">${bn ? '✅ ভিআইপি টাস্ক আনলক হয়েছে' : '✅ VIP Tasks Unlocked'}</h3>
-              <p style="font-size:12px; color:#e9d5ff; margin-top:4px;">
-                ${bn ? 'নিচের টাস্কের ছবি ও বিবরণ দেখে কাজ সম্পন্ন করুন এবং প্রমাণ জমা দিন।' : 'View task title, description & screenshots, then submit your proof screenshot & note.'}
-              </p>
-            </div>
-            <button onclick="toggleAdminTaskForm()" style="border:none; background:rgba(255,255,255,0.2); color:#fff; padding:6px 10px; border-radius:10px; font-size:11px; font-weight:700; cursor:pointer;">
-              + Admin
-            </button>
-          </div>
-        </div>
-
-        <div id="adminTaskBuilder" style="display:none; border:2px dashed #7c3aed;" class="card ${bn?'bn-font':''}">
-          <h4 style="margin-bottom:8px; color:#4c1d95;">
-            ${bn ? '🛠 এডমিন প্যানেল: নতুন টাস্ক যোগ করুন' : '🛠 Admin Panel: Add New Task'}
-          </h4>
-          <input type="text" id="admTitle" class="input-box" placeholder="${bn ? 'টাস্কের টাইটেল লিখুন' : 'Task Title'}" />
-          <textarea id="admDesc" class="input-box" rows="2" placeholder="${bn ? 'টাস্কের বিস্তারিত বিবরণ লিখুন' : 'Task Description'}"></textarea>
-          <input type="number" id="admReward" class="input-box" placeholder="${bn ? 'পুরস্কারের পরিমাণ ($)' : 'Reward Amount ($)'}" />
-          <label class="form-label">${bn ? 'সর্বোচ্চ ১০টি স্ক্রিনশট সিলেক্ট করুন' : 'Select up to 10 Screenshots'}</label>
-          <input type="file" id="admShots" accept="image/*" multiple class="input-box" />
-          <button class="btn-big btn-deposit" style="width:100%;" onclick="adminPublishTask()">
-            ${bn ? 'টাস্ক পাবলিশ করুন' : 'Publish Task'}
-          </button>
-        </div>
-
-        ${state.adminTasks.map(t => {
-          const sub = state.taskSubmissions[t.id];
-          const tTitle = bn ? (t.titleBn || t.titleEn) : t.titleEn;
-          const tDesc = bn ? (t.descBn || t.descEn) : t.descEn;
-          const shots = (t.screenshots || []).slice(0, 10);
-
-          return `
-            <div class="card ${bn?'bn-font':''}" style="border:1.5px solid #e2e8f0;">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
-                <h4 style="font-size:14.5px; color:#0f172a;">${tTitle}</h4>
-                <span style="background:#dcfce7; color:#065f46; font-weight:800; font-size:12px; padding:4px 10px; border-radius:999px; white-space:nowrap;">
-                  +$${Number(t.reward).toFixed(2)}
-                </span>
-              </div>
-              <p style="font-size:12.5px; color:#475569; line-height:1.5; margin-bottom:8px;">${tDesc}</p>
-
-              ${shots.length ? `
-                <div style="font-size:11px; font-weight:700; color:#64748b;">
-                  ${bn ? `📸 গাইডলাইন স্ক্রিনশট (${shots.length}/১০):` : `📸 Reference Screenshots (${shots.length}/10):`}
-                </div>
-                <div class="shot-strip">
-                  ${shots.map(src => `<img src="${src}" class="shot-thumb" onclick="window.open('${src}','_blank')" alt="Task Screenshot"/>`).join("")}
-                </div>
-              ` : ''}
-
-              ${sub ? `
-                <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:10px; font-size:12px; color:#065f46; margin-top:6px;">
-                  <strong>${bn ? '✅ কাজ জমা দেওয়া হয়েছে!' : '✅ Work Submitted!'}</strong><br/>
-                  ${bn ? 'প্রমাণ:' : 'Proof:'} ${sub.proofText}
-                </div>
-              ` : `
-                <div style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; padding:10px; margin-top:6px;">
-                  <label class="form-label">${bn ? '১টি কাজের স্ক্রিনশট আপলোড করুন' : 'Upload Proof Screenshot (1 Image)'}</label>
-                  <input type="file" id="proofFile_${t.id}" accept="image/*" class="input-box" style="padding:7px; font-size:12px;" />
-                  <label class="form-label">${bn ? 'কাজের প্রমাণ লিখুন' : 'Write Proof / Details'}</label>
-                  <textarea id="proofText_${t.id}" rows="2" class="input-box" style="margin-bottom:8px;" placeholder="${bn ? 'আপনার কাজের প্রমাণ বা ইউজারনেম লিখুন...' : 'Write your proof details or username...'}"></textarea>
-                  <button class="btn-big btn-deposit" style="width:100%; padding:10px;" onclick="submitUserTaskWork('${t.id}', ${t.reward})">
-                    ${bn ? 'কাজ জমা দিন' : 'Submit Work'}
-                  </button>
-                </div>
-              `}
-            </div>
-          `;
-        }).join("")}
-      `;
-    }
-  }
-
-  function showTaskUnlockForm() { document.getElementById("taskUnlockBox").style.display = "block"; }
-  function toggleAdminTaskForm() {
-    const el = document.getElementById("adminTaskBuilder");
-    el.style.display = el.style.display === "none" ? "block" : "none";
-  }
-
-  function adminPublishTask() {
-    const title = document.getElementById("admTitle").value.trim();
-    const desc = document.getElementById("admDesc").value.trim();
-    const reward = parseFloat(document.getElementById("admReward").value);
-    const files = Array.from(document.getElementById("admShots").files || []).slice(0, 10);
-
-    if (!title || !desc || !reward || reward <= 0) {
-      return showToast("⚠️ Fill title, description & reward!");
-    }
-
-    const readPromises = files.map(f => new Promise(res => {
-      const r = new FileReader();
-      r.onload = () => res(r.result);
-      r.readAsDataURL(f);
-    }));
-
-    Promise.all(readPromises).then(imgs => {
-      const newTask = {
-        id: "t_" + Date.now(),
-        titleEn: title, titleBn: title,
-        descEn: desc, descBn: desc,
-        reward,
-        screenshots: imgs
-      };
-      state.adminTasks.unshift(newTask);
-      saveState();
-      if (db) db.ref("adminTasks").set(state.adminTasks).catch(() => {});
-      renderVipTaskPage(document.getElementById("subpageBody"));
-      showToast("✅ Task published to Firebase (" + imgs.length + " screenshots)!");
-    });
-  }
-
-  function submitUserTaskWork(taskId, reward) {
-    const txt = document.getElementById("proofText_" + taskId).value.trim();
-    const fileInput = document.getElementById("proofFile_" + taskId);
-    const bn = state.taskLang === "bn";
-
-    if (!fileInput.files || !fileInput.files.length) {
-      return showToast(bn ? "⚠️ অনুগ্রহ করে কাজের স্ক্রিনশট আপলোড করুন!" : "⚠️ Please upload your proof screenshot!");
-    }
-    if (txt.length < 2) {
-      return showToast(bn ? "⚠️ কাজের প্রমাণ লিখুন!" : "⚠️ Please write your proof details!");
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const submission = {
-        userId: tgUser.id,
-        userName: fullName,
-        taskId,
-        reward,
-        proofText: txt,
-        proofImage: reader.result,
-        submittedAt: new Date().toLocaleString()
-      };
-      state.taskSubmissions[taskId] = submission;
-      state.usdBalance += Number(reward);
-      saveState();
-      if (db) db.ref("taskSubmissions").push(submission).catch(() => {});
-      renderVipTaskPage(document.getElementById("subpageBody"));
-      showToast(bn ? `🎉 কাজ জমা সফল! +$${reward} যোগ হয়েছে!` : `🎉 Work Submitted! +$${reward} credited!`);
-    };
-    reader.readAsDataURL(fileInput.files[0]);
-  }
-
-  function submitTaskUnlock() {
-    const tx = document.getElementById("taskUnlockTxid").value.trim();
-    if (tx.length < 4) return showToast("⚠️ Enter valid BEP20 Transaction Hash!");
-    state.taskStatus = "pending";
-    state.taskTxid = tx;
-    saveState();
-    if (db) {
-      db.ref("taskUnlocks/" + tgUser.id).set({
-        userId: tgUser.id,
-        userName: fullName,
-        txid: tx,
-        amount: 1.00,
-        status: "pending",
-        date: new Date().toLocaleString()
-      }).catch(() => {});
-    }
-    renderVipTaskPage(document.getElementById("subpageBody"));
-    showToast("⏳ Submitted! Waiting for Admin Panel approval.");
-  }
-
-  function demoAdminApproveTask() {
-    state.taskStatus = "unlocked";
-    saveState();
-    if (db) {
-      db.ref("taskUnlocks/" + tgUser.id + "/status").set("unlocked").catch(() => {});
-    }
-    renderVipTaskPage(document.getElementById("subpageBody"));
-    showToast("✅ Admin Approved! VIP Tasks Unlocked!");
-  }
-
-  function saveNewPin() {
-    const p1 = document.getElementById("newPin1").value.trim();
-    const p2 = document.getElementById("newPin2").value.trim();
-    if (!/^\d{6}$/.test(p1)) return showToast("⚠️ Password must be exactly 6 digits!");
-    if (p1 !== p2) return showToast("❌ Passwords do not match!");
-    state.securityPin = p1;
-    saveState();
-    closeSubpage();
-    showToast("✅ Security Password saved successfully!");
-  }
-
-  function changeExistingPin() {
-    const oldP = document.getElementById("oldPin").value.trim();
-    const p1 = document.getElementById("chgPin1").value.trim();
-    const p2 = document.getElementById("chgPin2").value.trim();
-    if (oldP !== state.securityPin) return showToast("❌ Incorrect Old Password!");
-    if (!/^\d{6}$/.test(p1)) return showToast("⚠️ New password must be 6 digits!");
-    if (p1 !== p2) return showToast("❌ Confirm Password does not match!");
-    state.securityPin = p1;
-    saveState();
-    closeSubpage();
-    showToast("✅ Security Password updated successfully!");
-  }
-
-  function updateLeaderboardTimer() {
-    const el = document.getElementById("lbCountdown");
-    if (!el) return;
-    el.textContent = "⏳ Prize Distribution In: " + formatCountdown(state.leaderboardEnd - Date.now(), false);
-  }
-  setInterval(updateLeaderboardTimer, 1000);
-
-  function closeSubpage() {
-    cancelAnimationFrame(tradeAnimFrame);
-    document.getElementById("fullpageOverlay").classList.remove("open");
-  }
-
-  // Start Firebase Real-time Sync
-  initFirebaseSync();
-</script>
+  <!-- Social Bar Ad Script -->
+  <script data-cfasync="false" src="https://bicea.org/14/f79fef48793b37199bc0fe9fac612ff8"></script>
 </body>
 </html>
