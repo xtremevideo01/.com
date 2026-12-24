@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PrimeStream — Exclusive HD Streams &amp; Photos</title>
+  <title>PrimeStream — Live &amp; Exclusive HD</title>
+
+  <!-- Firebase SDKs (v10 Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
   <style>
     :root {
       --bg-main: #060609;
       --bg-card: #101016;
-      --bg-glass: rgba(16, 16, 24, 0.88);
+      --bg-glass: rgba(14, 14, 22, 0.9);
       --text-main: #ffffff;
       --text-muted: #9ca3af;
     }
@@ -37,6 +43,21 @@
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 14px #00ff66; }
+      50% { opacity: 0.55; transform: scale(0.96); box-shadow: 0 0 4px #00ff66; }
+    }
+
+    @keyframes arrowBounce {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(6px); }
+    }
+
+    @keyframes waGlow {
+      0%, 100% { box-shadow: 0 0 10px #25D366, 0 0 22px rgba(37, 211, 102, 0.5); }
+      50% { box-shadow: 0 0 18px #25D366, 0 0 34px rgba(37, 211, 102, 0.85); }
     }
 
     .rgb-top-bar {
@@ -73,7 +94,6 @@
       gap: 8px;
       font-size: 19px;
       font-weight: 900;
-      letter-spacing: 0.6px;
       color: #fff;
       text-decoration: none;
       flex-shrink: 0;
@@ -88,7 +108,6 @@
       align-items: center;
       justify-content: center;
       font-size: 13px;
-      box-shadow: 0 0 14px rgba(255, 0, 60, 0.5);
     }
 
     .brand span {
@@ -97,11 +116,7 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .header-right { display: flex; align-items: center; gap: 8px; }
 
     .search-input {
       background: rgba(255, 255, 255, 0.06);
@@ -129,10 +144,10 @@
       flex-shrink: 0;
     }
 
-    /* Main Mode Tabs (Videos vs Photos) */
+    /* Navigation Tabs */
     .nav-tabs {
       max-width: 1320px;
-      margin: 14px auto 4px;
+      margin: 12px auto 6px;
       padding: 0 12px;
       display: flex;
       gap: 8px;
@@ -151,7 +166,9 @@
       color: #d1d5db;
       cursor: pointer;
       white-space: nowrap;
-      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .tab-pill.active {
@@ -161,15 +178,41 @@
       box-shadow: 0 2px 14px rgba(255, 0, 60, 0.4);
     }
 
-    .tab-pill.photo-tab.active {
-      background: linear-gradient(90deg, #e11d48, #9333ea);
+    .tab-pill.live-tab.active {
+      background: linear-gradient(90deg, #00b050, #00e676);
+      color: #000;
+      box-shadow: 0 2px 16px rgba(0, 230, 118, 0.45);
     }
 
-    .container {
-      max-width: 1320px;
-      margin: 12px auto;
-      padding: 0 10px;
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00ff66;
+      display: inline-block;
+      animation: livePulse 1.1s infinite;
     }
+
+    /* Banner Wrappers */
+    .banner-box {
+      margin: 14px auto;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .ad-caption {
+      display: block;
+      font-size: 9px;
+      color: #6b7280;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+
+    .container { max-width: 1320px; margin: 10px auto; padding: 0 10px; }
 
     .section-heading {
       font-size: 13px;
@@ -198,10 +241,7 @@
     }
 
     @media (min-width: 768px) {
-      .video-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 18px;
-      }
+      .video-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; }
       .search-input { width: 240px; }
     }
 
@@ -232,7 +272,7 @@
     .thumb-box {
       position: relative;
       width: 100%;
-      padding-top: 64%;
+      padding-top: 66%;
       background: #000;
       overflow: hidden;
     }
@@ -250,6 +290,27 @@
       background: rgba(255, 0, 60, 0.92);
       color: #fff; font-size: 9px; font-weight: 800;
       padding: 2px 6px; border-radius: 4px; z-index: 2;
+    }
+
+    /* ছবির/ভিডিওর কোনায় বড় সবুজ জ্বলজ্বলে LIVE ব্যাজ */
+    .live-corner-badge {
+      position: absolute;
+      top: 8px; right: 8px;
+      background: #00e676;
+      color: #000;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      animation: livePulse 1s ease-in-out infinite;
+    }
+    .live-corner-badge span {
+      width: 7px; height: 7px; border-radius: 50%; background: #000;
     }
 
     .dur-badge {
@@ -298,34 +359,18 @@
     .view-pill { color: #00e5ff; font-weight: 700; }
     .like-pill { color: #ff4d6d; font-weight: 700; }
 
-    /* 300x250 Banner */
-    .ad-section {
-      margin: 22px auto;
-      padding: 12px 8px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      text-align: center;
-    }
-    .ad-caption { display: block; font-size: 10px; color: #6b7280; letter-spacing: 1.6px; margin-bottom: 8px; }
-    .ad-slot-300x250 {
-      display: block; width: 300px; height: 250px; margin: 0 auto; overflow: hidden;
-      background: #0a0a0e; border-radius: 6px;
-    }
-
     /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(4, 4, 8, 0.96);
+      background: rgba(4, 4, 8, 0.97);
       backdrop-filter: blur(8px);
       z-index: 9999;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       overflow-y: auto;
-      padding: 16px 0;
     }
 
     .admin-modal-box {
@@ -341,17 +386,15 @@
 
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
 
-    .admin-switch {
-      display: flex; gap: 8px; margin-bottom: 14px;
-    }
+    .admin-switch { display: flex; gap: 8px; margin-bottom: 14px; }
     .admin-switch button {
       flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #2b2b38;
-      background: #0a0a0e; color: #9ca3af; font-weight: 700; cursor: pointer;
+      background: #0a0a0e; color: #9ca3af; font-weight: 700; cursor: pointer; font-size: 12px;
     }
     .admin-switch button.active {
       background: linear-gradient(90deg, #ff003c, #0066ff); color: #fff; border-color: transparent;
@@ -377,25 +420,21 @@
     }
     .btn-del { background: #dc2626; color: #fff; border: none; padding: 5px 9px; border-radius: 5px; cursor: pointer; }
 
-    /* Player & Photo Viewer */
+    /* Video Player Modal */
     .player-top-bar {
-      width: 96%; max-width: 980px; padding: 8px 4px 12px;
+      width: 96%; max-width: 980px; padding: 10px 4px;
       display: flex; justify-content: space-between; align-items: center;
     }
-
     .player-rgb-box {
       width: 96%; max-width: 980px; padding: 3px; border-radius: 14px;
       background: linear-gradient(120deg, #ff003c, #00ff66, #0066ff, #ff003c);
-      background-size: 300% 300%;
-      animation: rgbFlow 3s linear infinite;
+      background-size: 300% 300%; animation: rgbFlow 3s linear infinite;
     }
-
     .player-inner {
       position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 11px; overflow: hidden;
     }
     video { width: 100%; height: 100%; display: block; background: #000; }
 
-    /* Player Action Bar (Views + Share + WhatsApp) */
     .player-actions-bar {
       width: 96%; max-width: 980px; margin-top: 12px;
       background: #12121a; border: 1px solid rgba(255,255,255,0.1);
@@ -410,32 +449,91 @@
       cursor: pointer; text-decoration: none;
     }
     .share-btn { background: linear-gradient(90deg, #0066ff, #00c6ff); border: none; }
-    .wa-btn { background: #25D366; color: #000; border: none; font-weight: 800; }
 
-    /* Photo Viewer & Message Box */
-    .photo-viewer-box {
-      width: 94%; max-width: 520px; background: #12121a;
-      border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; overflow: hidden;
+    /* Fullscreen LIVE Viewer (মোবাইলের ফুল স্ক্রিন জুড়ে) */
+    #liveModal {
+      padding: 0;
+      justify-content: flex-start;
     }
-    .photo-view-media { position: relative; width: 100%; max-height: 360px; background: #000; overflow: hidden; }
-    .photo-view-media img { width: 100%; max-height: 360px; object-fit: contain; display: block; }
-    .photo-details { padding: 14px; }
-    .photo-stats {
+    .live-fullscreen-wrap {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #000;
+      position: relative;
+    }
+    .live-fs-header {
+      position: absolute;
+      top: 0; left: 0; width: 100%;
+      padding: 14px 16px;
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+      z-index: 30;
     }
-
+    .live-fs-media {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #050508;
+      overflow: hidden;
+    }
+    .live-fs-media img,
+    .live-fs-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .live-fs-bottom {
+      background: rgba(12, 12, 18, 0.96);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding: 12px 14px 16px;
+      z-index: 25;
+    }
+    .live-stats-row {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
     .msg-list {
-      max-height: 130px; overflow-y: auto; margin: 10px 0;
-      display: flex; flex-direction: column; gap: 6px;
+      max-height: 95px; overflow-y: auto; margin-bottom: 8px;
+      display: flex; flex-direction: column; gap: 5px;
     }
     .msg-bubble {
-      background: #1b1b26; padding: 8px 11px; border-radius: 8px; font-size: 12px; color: #e5e7eb;
+      background: #1a1a25; padding: 6px 10px; border-radius: 8px; font-size: 12px; color: #f3f4f6;
     }
     .msg-input-row {
-      display: flex; gap: 8px; align-items: center; margin-top: 8px;
+      display: flex; gap: 6px; align-items: center;
     }
-    .msg-input-row input { flex: 1; }
+    .msg-input-row input { flex: 1; min-width: 0; padding: 9px 10px; font-size: 13px; }
+
+    /* WhatsApp বাটন ও চারপাশে তীর/আলো */
+    .wa-pointer-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .wa-arrow-hint {
+      color: #25D366;
+      font-size: 18px;
+      font-weight: 900;
+      animation: arrowBounce 0.8s ease-in-out infinite;
+    }
+    .wa-btn {
+      background: #25D366;
+      color: #000;
+      border: 2px solid #b9f6ca;
+      padding: 8px 12px;
+      border-radius: 24px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      animation: waGlow 1.5s infinite;
+    }
 
     /* Overlays */
     .player-overlay {
@@ -462,11 +560,12 @@
       background: linear-gradient(90deg, #ff003c, #0066ff); color: #fff; border: none;
       padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px;
     }
-    .btn-unlock-play {
+    .btn-unlock-live {
       background: linear-gradient(90deg, #00c853, #00e676); color: #000; border: none;
-      padding: 13px 26px; border-radius: 30px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 12px;
+      padding: 14px 28px; border-radius: 30px; font-size: 15px; font-weight: 900; cursor: pointer; margin-top: 12px;
+      box-shadow: 0 0 24px rgba(0, 230, 118, 0.65);
     }
-    .ov-title { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .ov-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px; }
     .ov-desc { font-size: 13px; color: #d1d5db; max-width: 320px; line-height: 1.5; }
     .hidden { display: none !important; }
   </style>
@@ -487,11 +586,20 @@
     </div>
   </header>
 
-  <!-- Navigation Tabs (Videos + Separate Photos Button) -->
+  <!-- Navigation Tabs (Videos + LIVE Button) -->
   <div class="nav-tabs">
     <button class="tab-pill active" id="tabVideosBtn" onclick="switchMainTab('videos')">🎬 All Videos</button>
-    <button class="tab-pill photo-tab" id="tabPhotosBtn" onclick="switchMainTab('photos')">📸 Photos &amp; Community</button>
-    <button class="tab-pill hidden" id="showAllSharedBtn" onclick="resetToAll(event)">← Show All Videos</button>
+    <button class="tab-pill live-tab" id="tabLiveBtn" onclick="switchMainTab('live')"><span class="live-dot"></span> LIVE</button>
+    <button class="tab-pill hidden" id="showAllSharedBtn" onclick="resetToAll(event)">← All Videos</button>
+  </div>
+
+  <!-- Banner 1: 320x50 Leaderboard (উপরে নেভিগেশনের নিচে) -->
+  <div class="container" style="margin-top:4px; margin-bottom:4px;">
+    <div class="banner-box" style="margin:6px auto;">
+      <span class="ad-caption">SPONSORED</span>
+      <iframe width="320" height="50" frameborder="0" scrolling="no" style="border:0;overflow:hidden;display:block;margin:0 auto;"
+        srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;background:transparent;'><script>atOptions={'key':'ac7c8ad91b24fcbf3cdf274f28a3768e','format':'iframe','height':50,'width':320,'params':{}};</script><script data-cfasync='false' src='https://bicea.org/22/ac7c8ad91b24fcbf3cdf274f28a3768e'></script></body></html>"></iframe>
+    </div>
   </div>
 
   <div class="container">
@@ -500,31 +608,28 @@
       <div class="section-heading" id="videoTopHeading">Featured Streams</div>
       <div class="video-grid" id="topGrid"></div>
 
-      <!-- 300x250 Banner Ad -->
-      <div class="ad-section">
+      <!-- Banner 2: 300x250 Medium Rectangle (প্রথম ৪টি ভিডিওর নিচে) -->
+      <div class="banner-box">
         <span class="ad-caption">SPONSORED ADVERTISEMENT</span>
-        <div class="ad-slot-300x250">
-          <script type="text/javascript">
-            atOptions = {
-              'key' : 'c4ea6a433632b18363e9cc5417a4697f',
-              'format' : 'iframe',
-              'height' : 250,
-              'width' : 300,
-              'params' : {}
-            };
-          </script>
-          <script data-cfasync="false" src="https://bicea.org/22/c4ea6a433632b18363e9cc5417a4697f" type="text/javascript"></script>
-        </div>
+        <iframe width="300" height="250" frameborder="0" scrolling="no" style="border:0;overflow:hidden;display:block;margin:0 auto;"
+          srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;background:transparent;'><script>atOptions={'key':'c4ea6a433632b18363e9cc5417a4697f','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync='false' src='https://bicea.org/22/c4ea6a433632b18363e9cc5417a4697f'></script></body></html>"></iframe>
       </div>
 
       <div class="section-heading hidden" id="moreHeading">More Videos</div>
       <div class="video-grid" id="moreGrid"></div>
     </div>
 
-    <!-- PHOTOS SECTION -->
-    <div class="hidden" id="photosSection">
-      <div class="section-heading">Photos &amp; Posts</div>
-      <div class="video-grid" id="photosGrid"></div>
+    <!-- LIVE SECTION (Photos & Videos with LIVE badge) -->
+    <div class="hidden" id="liveSection">
+      <div class="section-heading">Live Now (Photos &amp; Videos)</div>
+      <div class="video-grid" id="liveGrid"></div>
+    </div>
+
+    <!-- Banner 3: 160x300 Vertical Banner (নিচের সেকশনে) -->
+    <div class="banner-box" style="margin-top:24px;">
+      <span class="ad-caption">FEATURED PARTNER</span>
+      <iframe width="160" height="300" frameborder="0" scrolling="no" style="border:0;overflow:hidden;display:block;margin:0 auto;"
+        srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;background:transparent;'><script>atOptions={'key':'1ab20c8858eade50eb90bbd064beacaf','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync='false' src='https://bicea.org/22/1ab20c8858eade50eb90bbd064beacaf'></script></body></html>"></iframe>
     </div>
   </div>
 
@@ -547,7 +652,7 @@
       <div class="hidden" id="uploadScreen">
         <div class="admin-switch">
           <button class="active" id="swVidBtn" onclick="switchAdminForm('video')">+ Upload Video</button>
-          <button id="swPhoBtn" onclick="switchAdminForm('photo')">+ Post Photo</button>
+          <button id="swLiveBtn" onclick="switchAdminForm('live')">+ Post Live (Photo/Video)</button>
         </div>
 
         <!-- Upload Video Form -->
@@ -569,35 +674,35 @@
             <input class="form-control" id="vidUrlInput" placeholder="https://.../video.mp4" type="text" />
           </div>
           <div class="form-group">
-            <label>Starting Views (Demo e.g. 100000 or 1000000)</label>
+            <label>Starting Views</label>
             <input class="form-control" id="vidViewsInput" type="number" value="100000" />
           </div>
           <div class="form-group">
             <label>Duration</label>
             <input class="form-control" id="vidDurInput" type="text" value="10:00" />
           </div>
-          <button class="btn-gradient" id="publishVidBtn" onclick="publishVideo()">Publish Video</button>
+          <button class="btn-gradient" id="publishVidBtn" onclick="publishVideo()">Upload &amp; Save to Firebase</button>
         </div>
 
-        <!-- Upload Photo Form -->
-        <div class="hidden" id="adminPhotoForm">
+        <!-- Post Live Form (Photo OR Video) -->
+        <div class="hidden" id="adminLiveForm">
           <div class="form-group">
-            <label>Select Photo from Gallery</label>
-            <input accept="image/*" class="form-control" id="photoFileInput" type="file" />
+            <label>Select Photo OR Video from Gallery</label>
+            <input accept="image/*,video/*" class="form-control" id="liveFileInput" onchange="onSelectLiveMedia()" type="file" />
           </div>
           <div class="form-group">
-            <label>Caption / Description</label>
-            <textarea class="form-control" id="photoCaptionInput" placeholder="Write caption..." rows="3"></textarea>
+            <label>Caption / Status Text</label>
+            <textarea class="form-control" id="liveCaptionInput" placeholder="Write live status..." rows="2"></textarea>
           </div>
           <div class="form-group">
             <label>Starting Views</label>
-            <input class="form-control" id="photoViewsInput" type="number" value="125000" />
+            <input class="form-control" id="liveViewsInput" type="number" value="125000" />
           </div>
           <div class="form-group">
             <label>Starting Likes</label>
-            <input class="form-control" id="photoLikesInput" type="number" value="14500" />
+            <input class="form-control" id="liveLikesInput" type="number" value="18400" />
           </div>
-          <button class="btn-gradient" id="publishPhotoBtn" onclick="publishPhoto()">Publish Photo Post</button>
+          <button class="btn-gradient" id="publishLiveBtn" onclick="publishLivePost()">Publish Live Post</button>
         </div>
 
         <div class="progress-bg" id="uploadProgressBg">
@@ -606,7 +711,7 @@
         <p id="uploadStatusMsg" style="font-size:12px; color:#00e5ff; margin-top:8px;"></p>
 
         <hr style="border-color: rgba(255,255,255,0.1); margin: 16px 0;" />
-        <div class="section-heading">Manage Items</div>
+        <div class="section-heading">Manage Saved Posts</div>
         <div id="adminManageList"></div>
       </div>
     </div>
@@ -642,84 +747,104 @@
           <div class="ov-title" id="verifyTitle">Verifying Sponsor Visit...</div>
           <div class="ov-desc" id="verifyDesc">Stay on the sponsor page for 10 full seconds, then return here.</div>
           <button class="btn-action hidden" id="retryAdBtn" onclick="triggerAdGate('video')">↻ Open Sponsor Page (10s Required)</button>
-          <button class="btn-unlock-play hidden" id="manualPlayBtn" onclick="manualStartVideo()">✓ Unlocked! Tap to Start Video</button>
+          <button class="btn-unlock-live hidden" id="manualPlayBtn" onclick="manualStartVideo()">✓ Unlocked! Tap to Start Video</button>
         </div>
       </div>
     </div>
 
-    <!-- Video Bottom Action Bar: Exact Views + Share Button + WhatsApp Group -->
     <div class="player-actions-bar">
       <div style="font-size:13px; color:#d1d5db;">
         👁️ <strong id="playerExactViews" style="color:#00e5ff;">0</strong> views
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="action-btn share-btn" onclick="shareCurrentVideo()">🔗 Share Video</button>
-        <a class="action-btn wa-btn" href="https://chat.whatsapp.com/Bng8n7ms8iz6RPHSp7koTs?s=cl&p=a&iam=2" rel="noopener noreferrer" target="_blank">
-          <svg fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969s-4.453-10-9.969-10zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.328-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.312.609-.391.813-.391.203 0 .406 0 .594.016.188.016.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.281.5-.141.172-.297.391-.422.516-.141.141-.281.297-.125.578.156.281.703 1.156 1.516 1.875 1.047.938 1.922 1.234 2.203 1.375.281.141.438.109.609-.078.172-.188.719-.844.906-1.125.188-.281.391-.234.656-.141.266.094 1.688.797 1.969.938.281.141.469.219.547.344.078.125.078.734-.172 1.438z"/></svg>
-          WhatsApp Group
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Photo Viewer + Message Modal (10s Ad Unlock -> Photo + Likes + Views + Message + WhatsApp) -->
-  <div class="modal-backdrop" id="photoModal">
-    <div class="player-top-bar" style="max-width:520px;">
-      <span style="font-size:14px; font-weight:700;">Photo Post</span>
-      <button class="btn-ghost" onclick="closePhotoModal()">✕ Close</button>
-    </div>
-
-    <div class="photo-viewer-box">
-      <div class="photo-view-media">
-        <img id="pvImage" src="" alt="Photo" />
-        <!-- 10s Lock Overlay for Photo -->
-        <div class="player-overlay" id="photoAdOverlay">
-          <div class="rgb-spinner hidden" id="photoSpinner"></div>
-          <div class="ov-title" id="photoOvTitle">Photo Locked</div>
-          <div class="ov-desc" id="photoOvDesc">Visit our sponsor page for 10 seconds to view this photo &amp; post messages.</div>
-          <button class="btn-action" id="photoUnlockBtn" onclick="triggerAdGate('photo')">🔓 Unlock Photo (10s)</button>
-        </div>
-      </div>
-
-      <div class="photo-details">
-        <div class="photo-stats">
-          <span style="font-size:13px; color:#00e5ff; font-weight:700;">👁️ <span id="pvViews">0</span> views</span>
-          <button class="action-btn" onclick="likeCurrentPhoto()">❤️ <span id="pvLikes">0</span> Likes</button>
-        </div>
-        <p id="pvCaption" style="font-size:14px; color:#f3f4f6; line-height:1.45; margin-bottom:10px;"></p>
-
-        <!-- Comments / Messages -->
-        <div class="msg-list" id="pvMessages"></div>
-
-        <!-- Message Input + WhatsApp Button Right Beside It -->
-        <div class="msg-input-row">
-          <input class="form-control" id="pvMsgInput" placeholder="Write a message..." type="text" />
-          <button class="btn-ghost" onclick="sendPhotoMessage()" style="background:#ff003c; border:none;">Send</button>
-          <a class="action-btn wa-btn" href="https://chat.whatsapp.com/Bng8n7ms8iz6RPHSp7koTs?s=cl&p=a&iam=2" rel="noopener noreferrer" target="_blank" title="Join WhatsApp Group">
-            <svg fill="currentColor" height="18" viewBox="0 0 24 24" width="18"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969s-4.453-10-9.969-10zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.328-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.312.609-.391.813-.391.203 0 .406 0 .594.016.188.016.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.281.5-.141.172-.297.391-.422.516-.141.141-.281.297-.125.578.156.281.703 1.156 1.516 1.875 1.047.938 1.922 1.234 2.203 1.375.281.141.438.109.609-.078.172-.188.719-.844.906-1.125.188-.281.391-.234.656-.141.266.094 1.688.797 1.969.938.281.141.469.219.547.344.078.125.078.734-.172 1.438z"/></svg>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button class="action-btn share-btn" onclick="shareCurrentVideo()">🔗 Share</button>
+        <div class="wa-pointer-wrap">
+          <span class="wa-arrow-hint">➔</span>
+          <a class="wa-btn" href="https://chat.whatsapp.com/Bng8n7ms8iz6RPHSp7koTs?s=cl&p=a&iam=2" rel="noopener noreferrer" target="_blank">
+            <svg fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969s-4.453-10-9.969-10zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.328-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.312.609-.391.813-.391.203 0 .406 0 .594.016.188.016.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.281.5-.141.172-.297.391-.422.516-.141.141-.281.297-.125.578.156.281.703 1.156 1.516 1.875 1.047.938 1.922 1.234 2.203 1.375.281.141.438.109.609-.078.172-.188.719-.844.906-1.125.188-.281.391-.234.656-.141.266.094 1.688.797 1.969.938.281.141.469.219.547.344.078.125.078.734-.172 1.438z"/></svg>
+            WhatsApp
           </a>
         </div>
       </div>
     </div>
   </div>
 
-  <script>
-    // ======================== কনফিগারেশন ========================
-    const ADMIN_PASSWORD = "12345";
-    const WHATSAPP_LINK = "https://chat.whatsapp.com/Bng8n7ms8iz6RPHSp7koTs?s=cl&p=a&iam=2";
+  <!-- Fullscreen LIVE Modal (ছবি অথবা ভিডিও + আনলক লাইভ + মেসেজ + WhatsApp) -->
+  <div class="modal-backdrop" id="liveModal">
+    <div class="live-fullscreen-wrap">
+      <div class="live-fs-header">
+        <div class="live-corner-badge" style="position:static;"><span></span> LIVE</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-ghost" onclick="shareCurrentLive()">🔗 Share</button>
+          <button class="btn-ghost" onclick="closeLiveModal()">✕ Close</button>
+        </div>
+      </div>
 
+      <div class="live-fs-media">
+        <img class="hidden" id="liveFsImg" src="" alt="Live" />
+        <video class="hidden" controls controlsList="nodownload" id="liveFsVideo" playsinline preload="metadata"></video>
+
+        <!-- Unlock Live Overlay -->
+        <div class="player-overlay" id="liveAdOverlay">
+          <div class="rgb-spinner hidden" id="liveSpinner"></div>
+          <div class="ov-title" id="liveOvTitle">Unlock Live</div>
+          <div class="ov-desc" id="liveOvDesc">Tap below and stay 10 seconds on the sponsor page to unlock this live stream.</div>
+          <button class="btn-unlock-live" id="liveUnlockBtn" onclick="triggerAdGate('live')">🔓 Unlock Live</button>
+        </div>
+      </div>
+
+      <div class="live-fs-bottom">
+        <div class="live-stats-row">
+          <span style="font-size:13px; color:#00e5ff; font-weight:700;">👁️ <span id="lvViews">0</span> views</span>
+          <button class="action-btn" onclick="likeCurrentLive()" style="padding:6px 12px; font-size:12px;">❤️ <span id="lvLikes">0</span> Likes</button>
+        </div>
+        <p id="lvCaption" style="font-size:13px; color:#f3f4f6; margin-bottom:8px;"></p>
+
+        <div class="msg-list" id="lvMessages"></div>
+
+        <!-- মেসেজ বক্স ও পাশে তীর চিহ্নসহ WhatsApp বাটন -->
+        <div class="msg-input-row">
+          <input class="form-control" id="lvMsgInput" placeholder="Write a message..." type="text" />
+          <button class="btn-ghost" onclick="sendLiveMessage()" style="background:#ff003c; border:none;">Send</button>
+          <div class="wa-pointer-wrap">
+            <span class="wa-arrow-hint">➔</span>
+            <a class="wa-btn" href="https://chat.whatsapp.com/Bng8n7ms8iz6RPHSp7koTs?s=cl&p=a&iam=2" rel="noopener noreferrer" target="_blank">
+              <svg fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969s-4.453-10-9.969-10zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.328-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.312.609-.391.813-.391.203 0 .406 0 .594.016.188.016.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.281.5-.141.172-.297.391-.422.516-.141.141-.281.297-.125.578.156.281.703 1.156 1.516 1.875 1.047.938 1.922 1.234 2.203 1.375.281.141.438.109.609-.078.172-.188.719-.844.906-1.125.188-.281.391-.234.656-.141.266.094 1.688.797 1.969.938.281.141.469.219.547.344.078.125.078.734-.172 1.438z"/></svg>
+              WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======================== আপনার Firebase কনফিগারেশন ========================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAtnIRYwyF-BRHvxrE0P30Nb88Q5exFeGg",
+      authDomain: "shibasalvaearnbot.firebaseapp.com",
+      databaseURL: "https://shibasalvaearnbot-default-rtdb.firebaseio.com",
+      projectId: "shibasalvaearnbot",
+      storageBucket: "shibasalvaearnbot.firebasestorage.app",
+      messagingSenderId: "761458783039",
+      appId: "1:761458783039:web:c1c12859367ab45fed198a",
+      measurementId: "G-EC5R8GN0ZP"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const storage = firebase.storage();
+
+    // ======================== সেটিংস ========================
+    const ADMIN_PASSWORD = "12345";
     const DIRECT_AD_LINKS = [
       "https://full-measure.org/4/a7396f00fed096da8272bf5ce8fa216e",
       "https://full-measure.org/4/034ccc46406bf96b711b07b9112ad8ef",
       "https://full-measure.org/4/9435f693b188894d8df978c98c4f1840",
       "https://full-measure.org/4/a318402f93fd359617a4697f2f3d2d50"
     ];
-
     const REQUIRED_AD_SECONDS = 10;
-    const CLOUDINARY_CLOUD_NAME = "";
-    const CLOUDINARY_UPLOAD_PRESET = "";
-    const FIREBASE_DB_URL = "";
-    // =============================================================
+    // =======================================================
 
     const DEFAULT_VIDEOS = [
       { id: "v1", title: "Exclusive Ultra HD Stream - Part 1", views: 100240, thumb: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=500&q=80", src: "https://www.w3schools.com/html/mov_bbb.mp4", duration: "10:00" },
@@ -728,30 +853,33 @@
       { id: "v4", title: "Viral Full Length Stream - Episode 4", views: 1020500, thumb: "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=500&q=80", src: "https://www.w3schools.com/html/mov_bbb.mp4", duration: "09:50" }
     ];
 
-    const DEFAULT_PHOTOS = [
-      { id: "p1", caption: "Welcome to our official community gallery! Join WhatsApp for updates.", views: 112400, likes: 15200, image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=500&q=80", messages: ["Nice post!", "Joined the group"] },
-      { id: "p2", caption: "New HD updates dropping daily. Stay tuned!", views: 245000, likes: 32400, image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=500&q=80", messages: ["Awesome!"] }
+    const DEFAULT_LIVES = [
+      { id: "l1", mediaType: "image", caption: "Live Now! Tap Unlock Live & message below.", views: 128400, likes: 19200, src: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=500&q=80", thumb: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=500&q=80", messages: ["Joined!", "Looking great!"] }
     ];
 
     let videos = [];
-    let photos = [];
+    let livePosts = [];
     let activeTab = "videos";
-    let sharedVideoId = new URLSearchParams(window.location.search).get("v");
+    const urlParams = new URLSearchParams(window.location.search);
+    let sharedVideoId = urlParams.get("v");
+    let sharedLiveId = urlParams.get("l");
 
     let currentVideo = null;
-    let currentPhoto = null;
+    let currentLive = null;
     let adLinkIndex = 0;
     let midrollMarks = [];
     let triggeredMarks = new Set();
-    let capturedThumb = "";
+    let capturedVidThumb = "";
+    let capturedLiveThumb = "";
 
-    let adGateMode = "video"; // 'video' or 'photo'
+    let adGateMode = "video";
     let adGateActive = false;
     let adClickedAt = 0;
     let adLeftAt = 0;
     let hasLeftTab = false;
 
     const videoEl = document.getElementById("mainVideo");
+    const liveVidEl = document.getElementById("liveFsVideo");
 
     function formatCompact(n) {
       n = Number(n) || 0;
@@ -760,79 +888,45 @@
       return String(n);
     }
 
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open("PrimeStreamV3DB", 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains("videos")) db.createObjectStore("videos", { keyPath: "id" });
-          if (!db.objectStoreNames.contains("photos")) db.createObjectStore("photos", { keyPath: "id" });
-        };
-        req.onsuccess = (e) => resolve(e.target.result);
-        req.onerror = (e) => reject(e);
-      });
-    }
-
-    async function dbPut(store, item) {
-      const db = await openDB();
-      return new Promise((resolve) => {
-        const tx = db.transaction(store, "readwrite");
-        tx.objectStore(store).put(item);
-        tx.oncomplete = () => resolve();
-      });
-    }
-
-    async function dbGetAll(store) {
-      const db = await openDB();
-      return new Promise((resolve) => {
-        const tx = db.transaction(store, "readonly");
-        const req = tx.objectStore(store).getAll();
-        req.onsuccess = () => resolve((req.result || []).reverse());
-      });
-    }
-
-    async function dbDelete(store, id) {
-      const db = await openDB();
-      const tx = db.transaction(store, "readwrite");
-      tx.objectStore(store).delete(id);
-    }
-
-    async function loadAllData() {
-      if (FIREBASE_DB_URL) {
-        const base = FIREBASE_DB_URL.replace(/\/$/, "");
-        try {
-          const [vRes, pRes] = await Promise.all([fetch(`${base}/videos.json`), fetch(`${base}/photos.json`)]);
-          const vData = await vRes.json();
-          const pData = await pRes.json();
-          videos = vData ? Object.keys(vData).map(k => ({ id: k, ...vData[k] })).reverse() : [...DEFAULT_VIDEOS];
-          photos = pData ? Object.keys(pData).map(k => ({ id: k, ...pData[k] })).reverse() : [...DEFAULT_PHOTOS];
-        } catch (e) {
+    // Firebase Realtime Sync (রিলোড ছাড়াই স্থায়ীভাবে ডাটা লোড)
+    function initFirebaseSync() {
+      db.ref("videos").on("value", (snap) => {
+        const val = snap.val();
+        if (val) {
+          videos = Object.keys(val).map(k => ({ id: k, ...val[k] })).reverse();
+        } else {
           videos = [...DEFAULT_VIDEOS];
-          photos = [...DEFAULT_PHOTOS];
         }
-      } else {
-        const locV = (await dbGetAll("videos")).map(v => {
-          if (v.blobFile) v.src = URL.createObjectURL(v.blobFile);
-          return v;
-        });
-        const locP = await dbGetAll("photos");
-        videos = locV.length ? locV : [...DEFAULT_VIDEOS];
-        photos = locP.length ? locP : [...DEFAULT_PHOTOS];
-      }
+        if (sharedVideoId) {
+          const found = videos.find(v => v.id === sharedVideoId);
+          if (found) {
+            document.getElementById("showAllSharedBtn").classList.remove("hidden");
+            document.getElementById("videoTopHeading").innerText = "Shared Video";
+          }
+        }
+        renderCurrentSection();
+        if (document.getElementById("uploadScreen").classList.contains("hidden") === false) renderAdminManage();
+      });
 
-      if (sharedVideoId) {
-        const target = videos.find(v => v.id === sharedVideoId);
-        if (target) {
-          document.getElementById("showAllSharedBtn").classList.remove("hidden");
-          document.getElementById("videoTopHeading").innerText = "Shared Video";
+      db.ref("livePosts").on("value", (snap) => {
+        const val = snap.val();
+        if (val) {
+          livePosts = Object.keys(val).map(k => ({ id: k, ...val[k] })).reverse();
+        } else {
+          livePosts = [...DEFAULT_LIVES];
         }
-      }
-      renderCurrentSection();
+        if (sharedLiveId) {
+          switchMainTab("live");
+        }
+        renderCurrentSection();
+        if (document.getElementById("uploadScreen").classList.contains("hidden") === false) renderAdminManage();
+      });
     }
 
     function resetToAll(e) {
       if (e) e.preventDefault();
       sharedVideoId = null;
+      sharedLiveId = null;
       window.history.replaceState({}, document.title, window.location.pathname);
       document.getElementById("showAllSharedBtn").classList.add("hidden");
       document.getElementById("videoTopHeading").innerText = "Featured Streams";
@@ -842,24 +936,28 @@
     function switchMainTab(tab) {
       activeTab = tab;
       document.getElementById("tabVideosBtn").classList.toggle("active", tab === "videos");
-      document.getElementById("tabPhotosBtn").classList.toggle("active", tab === "photos");
+      document.getElementById("tabLiveBtn").classList.toggle("active", tab === "live");
       document.getElementById("videosSection").classList.toggle("hidden", tab !== "videos");
-      document.getElementById("photosSection").classList.toggle("hidden", tab !== "photos");
+      document.getElementById("liveSection").classList.toggle("hidden", tab !== "live");
       renderCurrentSection();
     }
 
     function renderCurrentSection() {
       const q = document.getElementById("searchInput").value.toLowerCase();
       if (activeTab === "videos") {
-        let list = videos.filter(v => v.title.toLowerCase().includes(q));
+        let list = videos.filter(v => (v.title || "").toLowerCase().includes(q));
         if (sharedVideoId) {
           const single = videos.filter(v => v.id === sharedVideoId);
           if (single.length) list = single;
         }
         renderVideos(list);
       } else {
-        const list = photos.filter(p => (p.caption || "").toLowerCase().includes(q));
-        renderPhotos(list);
+        let list = livePosts.filter(p => (p.caption || "").toLowerCase().includes(q));
+        if (sharedLiveId) {
+          const single = livePosts.filter(p => p.id === sharedLiveId);
+          if (single.length) list = single;
+        }
+        renderLiveGrid(list);
       }
     }
 
@@ -902,24 +1000,32 @@
       moreHeading.classList.toggle("hidden", list.length <= 4);
     }
 
-    function renderPhotos(list) {
-      const grid = document.getElementById("photosGrid");
+    function renderLiveGrid(list) {
+      const grid = document.getElementById("liveGrid");
       grid.innerHTML = "";
-      list.forEach(p => {
+      list.forEach(item => {
         const card = document.createElement("div");
         card.className = "rgb-card";
-        card.onclick = () => openPhotoModal(p);
+        card.onclick = () => openLiveModal(item);
+
+        const mediaPreview = item.thumb
+          ? `<img src="${item.thumb}" alt="Live" />`
+          : (item.mediaType === "video"
+              ? `<video muted playsinline preload="metadata" src="${item.src}#t=1"></video>`
+              : `<img src="${item.src}" alt="Live" />`);
+
         card.innerHTML = `
           <div class="card-inner">
             <div class="thumb-box">
-              <img src="${p.image}" alt="Photo" />
-              <span class="hd-badge">PHOTO</span>
+              ${mediaPreview}
+              <div class="live-corner-badge"><span></span> LIVE</div>
+              ${item.mediaType === "video" ? `<div class="play-circle"></div>` : ""}
             </div>
             <div class="card-content">
-              <div class="card-title">${p.caption || "Photo Post"}</div>
+              <div class="card-title">${item.caption || "Live Stream"}</div>
               <div class="card-meta">
-                <span class="view-pill">👁️ ${formatCompact(p.views)}</span>
-                <span class="like-pill">❤️ ${formatCompact(p.likes)}</span>
+                <span class="view-pill">👁️ ${formatCompact(item.views)}</span>
+                <span class="like-pill">❤️ ${formatCompact(item.likes)}</span>
               </div>
             </div>
           </div>
@@ -929,22 +1035,13 @@
     }
 
     // ======================== ভিডিও প্লেয়ার ও ভিউ বৃদ্ধি ========================
-    async function incrementViews(type, item) {
-      item.views = (Number(item.views) || 0) + 1;
-      if (FIREBASE_DB_URL && !item.id.startsWith("v") && !item.id.startsWith("p")) {
-        const folder = type === "video" ? "videos" : "photos";
-        fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/${folder}/${item.id}/views.json`, {
-          method: "PUT", body: JSON.stringify(item.views)
-        });
-      } else {
-        await dbPut(type === "video" ? "videos" : "photos", item);
-      }
-      renderCurrentSection();
-    }
-
     function openPlayer(vid) {
       currentVideo = vid;
-      incrementViews("video", vid);
+      vid.views = (Number(vid.views) || 0) + 1;
+      if (!vid.id.startsWith("v")) {
+        db.ref("videos/" + vid.id + "/views").set(vid.views);
+      }
+
       document.getElementById("playerTitle").innerText = vid.title;
       document.getElementById("playerExactViews").innerText = Number(vid.views).toLocaleString();
 
@@ -964,11 +1061,8 @@
     function shareCurrentVideo() {
       if (!currentVideo) return;
       const shareUrl = `${window.location.origin}${window.location.pathname}?v=${encodeURIComponent(currentVideo.id)}`;
-      if (navigator.share) {
-        navigator.share({ title: currentVideo.title, url: shareUrl }).catch(() => {});
-      } else {
-        navigator.clipboard.writeText(shareUrl).then(() => alert("Video Share Link Copied!\n" + shareUrl));
-      }
+      if (navigator.share) navigator.share({ title: currentVideo.title, url: shareUrl }).catch(() => {});
+      else navigator.clipboard.writeText(shareUrl).then(() => alert("Share Link Copied!\n" + shareUrl));
     }
 
     videoEl.addEventListener("loadedmetadata", () => {
@@ -992,49 +1086,68 @@
       }
     });
 
-    // ======================== ফটো ভিউয়ার ও লাইক/মেসেজ ========================
-    function openPhotoModal(p) {
-      currentPhoto = p;
-      incrementViews("photo", p);
-      document.getElementById("pvImage").src = p.image;
-      document.getElementById("pvCaption").innerText = p.caption || "";
-      document.getElementById("pvViews").innerText = Number(p.views).toLocaleString();
-      document.getElementById("pvLikes").innerText = formatCompact(p.likes);
-
-      // আনলক ওভারলে দেখানো
-      document.getElementById("photoAdOverlay").classList.remove("hidden");
-      document.getElementById("photoSpinner").classList.add("hidden");
-      document.getElementById("photoOvTitle").innerText = "Photo Locked";
-      document.getElementById("photoOvDesc").innerText = "Visit our sponsor page for 10 seconds to view this photo & post messages.";
-      document.getElementById("photoUnlockBtn").classList.remove("hidden");
-
-      renderPhotoMessages();
-      document.getElementById("photoModal").style.display = "flex";
-    }
-
-    function closePhotoModal() {
-      adGateActive = false;
-      document.getElementById("photoModal").style.display = "none";
-    }
-
-    async function likeCurrentPhoto() {
-      if (!currentPhoto) return;
-      currentPhoto.likes = (Number(currentPhoto.likes) || 0) + 1;
-      document.getElementById("pvLikes").innerText = formatCompact(currentPhoto.likes);
-      if (FIREBASE_DB_URL && !currentPhoto.id.startsWith("p")) {
-        fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/photos/${currentPhoto.id}/likes.json`, {
-          method: "PUT", body: JSON.stringify(currentPhoto.likes)
-        });
-      } else {
-        await dbPut("photos", currentPhoto);
+    // ======================== ফুলস্ক্রিন LIVE মোডাল ========================
+    function openLiveModal(item) {
+      currentLive = item;
+      item.views = (Number(item.views) || 0) + 1;
+      if (!item.id.startsWith("l")) {
+        db.ref("livePosts/" + item.id + "/views").set(item.views);
       }
-      renderCurrentSection();
+
+      const imgEl = document.getElementById("liveFsImg");
+      if (item.mediaType === "video") {
+        imgEl.classList.add("hidden");
+        liveVidEl.classList.remove("hidden");
+        liveVidEl.src = item.src;
+        liveVidEl.load();
+      } else {
+        liveVidEl.classList.add("hidden");
+        liveVidEl.removeAttribute("src");
+        imgEl.classList.remove("hidden");
+        imgEl.src = item.src;
+      }
+
+      document.getElementById("lvCaption").innerText = item.caption || "";
+      document.getElementById("lvViews").innerText = Number(item.views).toLocaleString();
+      document.getElementById("lvLikes").innerText = formatCompact(item.likes);
+
+      document.getElementById("liveAdOverlay").classList.remove("hidden");
+      document.getElementById("liveSpinner").classList.add("hidden");
+      document.getElementById("liveOvTitle").innerText = "Unlock Live";
+      document.getElementById("liveOvDesc").innerText = "Tap below and stay 10 seconds on the sponsor page to unlock.";
+      document.getElementById("liveUnlockBtn").classList.remove("hidden");
+
+      renderLiveMessages();
+      document.getElementById("liveModal").style.display = "flex";
     }
 
-    function renderPhotoMessages() {
-      const box = document.getElementById("pvMessages");
+    function closeLiveModal() {
+      adGateActive = false;
+      liveVidEl.pause();
+      liveVidEl.removeAttribute("src");
+      document.getElementById("liveModal").style.display = "none";
+    }
+
+    function shareCurrentLive() {
+      if (!currentLive) return;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?l=${encodeURIComponent(currentLive.id)}`;
+      if (navigator.share) navigator.share({ title: currentLive.caption || "Live", url: shareUrl }).catch(() => {});
+      else navigator.clipboard.writeText(shareUrl).then(() => alert("Live Link Copied!\n" + shareUrl));
+    }
+
+    function likeCurrentLive() {
+      if (!currentLive) return;
+      currentLive.likes = (Number(currentLive.likes) || 0) + 1;
+      document.getElementById("lvLikes").innerText = formatCompact(currentLive.likes);
+      if (!currentLive.id.startsWith("l")) {
+        db.ref("livePosts/" + currentLive.id + "/likes").set(currentLive.likes);
+      }
+    }
+
+    function renderLiveMessages() {
+      const box = document.getElementById("lvMessages");
       box.innerHTML = "";
-      (currentPhoto.messages || []).forEach(m => {
+      (currentLive.messages || []).forEach(m => {
         const div = document.createElement("div");
         div.className = "msg-bubble";
         div.innerText = m;
@@ -1043,24 +1156,20 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    async function sendPhotoMessage() {
-      const input = document.getElementById("pvMsgInput");
+    function sendLiveMessage() {
+      const input = document.getElementById("lvMsgInput");
       const text = input.value.trim();
-      if (!text || !currentPhoto) return;
-      if (!currentPhoto.messages) currentPhoto.messages = [];
-      currentPhoto.messages.push(text);
+      if (!text || !currentLive) return;
+      if (!currentLive.messages) currentLive.messages = [];
+      currentLive.messages.push(text);
       input.value = "";
-      renderPhotoMessages();
-      if (FIREBASE_DB_URL && !currentPhoto.id.startsWith("p")) {
-        fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/photos/${currentPhoto.id}/messages.json`, {
-          method: "PUT", body: JSON.stringify(currentPhoto.messages)
-        });
-      } else {
-        await dbPut("photos", currentPhoto);
+      renderLiveMessages();
+      if (!currentLive.id.startsWith("l")) {
+        db.ref("livePosts/" + currentLive.id + "/messages").set(currentLive.messages);
       }
     }
 
-    // ======================== ১০ সেকেন্ড স্পন্সর অ্যাড গেট ========================
+    // ======================== ১০ সেকেন্ড স্পন্সর ভেরিফিকেশন ========================
     function triggerAdGate(mode) {
       adGateMode = mode;
       const link = DIRECT_AD_LINKS[adLinkIndex];
@@ -1077,10 +1186,11 @@
         document.getElementById("verifyTitle").innerText = "Verifying Sponsor Visit...";
         document.getElementById("verifyDesc").innerText = "Stay on the sponsor page for 10 full seconds, then return here.";
       } else {
-        document.getElementById("photoSpinner").classList.remove("hidden");
-        document.getElementById("photoUnlockBtn").classList.add("hidden");
-        document.getElementById("photoOvTitle").innerText = "Verifying Sponsor Visit...";
-        document.getElementById("photoOvDesc").innerText = "Stay on the sponsor page for 10 seconds, then return to unlock photo.";
+        if (currentLive && currentLive.mediaType === "video" && liveVidEl.readyState === 0) liveVidEl.load();
+        document.getElementById("liveSpinner").classList.remove("hidden");
+        document.getElementById("liveUnlockBtn").classList.add("hidden");
+        document.getElementById("liveOvTitle").innerText = "Verifying Sponsor Visit...";
+        document.getElementById("liveOvDesc").innerText = "Stay on the sponsor page for 10 seconds, then return to unlock Live.";
       }
 
       adClickedAt = Date.now();
@@ -1096,9 +1206,9 @@
           document.getElementById("verifyTitle").innerText = "Popup Blocked!";
           document.getElementById("retryAdBtn").classList.remove("hidden");
         } else {
-          document.getElementById("photoSpinner").classList.add("hidden");
-          document.getElementById("photoOvTitle").innerText = "Popup Blocked!";
-          document.getElementById("photoUnlockBtn").classList.remove("hidden");
+          document.getElementById("liveSpinner").classList.add("hidden");
+          document.getElementById("liveOvTitle").innerText = "Popup Blocked!";
+          document.getElementById("liveUnlockBtn").classList.remove("hidden");
         }
       }
     }
@@ -1132,7 +1242,8 @@
             document.getElementById("verifyOverlay").classList.add("hidden");
           }
         } else {
-          document.getElementById("photoAdOverlay").classList.add("hidden");
+          document.getElementById("liveAdOverlay").classList.add("hidden");
+          if (currentLive && currentLive.mediaType === "video") liveVidEl.play().catch(() => {});
         }
       } else {
         if (adGateMode === "video") {
@@ -1141,10 +1252,10 @@
           document.getElementById("verifyDesc").innerText = "Please stay at least 10 seconds before returning.";
           document.getElementById("retryAdBtn").classList.remove("hidden");
         } else {
-          document.getElementById("photoSpinner").classList.add("hidden");
-          document.getElementById("photoOvTitle").innerText = `Returned Early (${Math.floor(stayed)}s / 10s)`;
-          document.getElementById("photoOvDesc").innerText = "Stay 10 full seconds on the sponsor page to unlock.";
-          document.getElementById("photoUnlockBtn").classList.remove("hidden");
+          document.getElementById("liveSpinner").classList.add("hidden");
+          document.getElementById("liveOvTitle").innerText = `Returned Early (${Math.floor(stayed)}s / 10s)`;
+          document.getElementById("liveOvDesc").innerText = "Stay 10 full seconds on the sponsor page to unlock Live.";
+          document.getElementById("liveUnlockBtn").classList.remove("hidden");
         }
       }
     }
@@ -1180,7 +1291,7 @@
       }
     }
 
-    // ======================== অ্যাডমিন প্যানেল ========================
+    // ======================== অ্যাডমিন ও Firebase Storage আপলোড ========================
     function openAdminModal() { document.getElementById("adminModal").style.display = "flex"; }
     function closeAdminModal() { document.getElementById("adminModal").style.display = "none"; }
 
@@ -1198,15 +1309,12 @@
 
     function switchAdminForm(type) {
       document.getElementById("swVidBtn").classList.toggle("active", type === "video");
-      document.getElementById("swPhoBtn").classList.toggle("active", type === "photo");
+      document.getElementById("swLiveBtn").classList.toggle("active", type === "live");
       document.getElementById("adminVideoForm").classList.toggle("hidden", type !== "video");
-      document.getElementById("adminPhotoForm").classList.toggle("hidden", type !== "photo");
+      document.getElementById("adminLiveForm").classList.toggle("hidden", type !== "live");
     }
 
-    function onSelectGalleryVideo() {
-      const file = document.getElementById("vidFileInput").files[0];
-      if (!file) return;
-      capturedThumb = "";
+    function captureFrame(file, cb) {
       const v = document.createElement("video");
       v.preload = "metadata"; v.muted = true; v.playsInline = true;
       const url = URL.createObjectURL(file);
@@ -1223,11 +1331,42 @@
           const canvas = document.createElement("canvas");
           canvas.width = 480; canvas.height = 270;
           canvas.getContext("2d").drawImage(v, 0, 0, 480, 270);
-          capturedThumb = canvas.toDataURL("image/jpeg", 0.72);
-          document.getElementById("uploadStatusMsg").innerText = "Thumbnail captured automatically!";
-        } catch (e) {}
+          cb(canvas.toDataURL("image/jpeg", 0.72));
+        } catch (e) { cb(""); }
         URL.revokeObjectURL(url);
       };
+    }
+
+    function onSelectGalleryVideo() {
+      const file = document.getElementById("vidFileInput").files[0];
+      if (!file) return;
+      capturedVidThumb = "";
+      captureFrame(file, (dataUrl) => {
+        capturedVidThumb = dataUrl;
+        if (dataUrl) document.getElementById("uploadStatusMsg").innerText = "Thumbnail captured!";
+      });
+    }
+
+    function onSelectLiveMedia() {
+      const file = document.getElementById("liveFileInput").files[0];
+      if (!file) return;
+      capturedLiveThumb = "";
+      if (file.type.startsWith("video/")) {
+        captureFrame(file, (dataUrl) => { capturedLiveThumb = dataUrl; });
+      }
+    }
+
+    function uploadFileToFirebase(file, folder, onProgress) {
+      return new Promise((resolve, reject) => {
+        const safeName = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const ref = storage.ref().child(`${folder}/${safeName}`);
+        const task = ref.put(file);
+        task.on("state_changed",
+          (snap) => onProgress(Math.round((snap.bytesTransferred / snap.totalBytes) * 100)),
+          (err) => reject(err),
+          async () => resolve(await task.snapshot.ref.getDownloadURL())
+        );
+      });
     }
 
     function readImage(file) {
@@ -1253,131 +1392,95 @@
 
       btn.disabled = true;
       let finalSrc = directUrl;
-      let finalThumb = capturedThumb || "";
-      if (thumbFile) finalThumb = await readImage(thumbFile);
+      let finalThumb = capturedVidThumb || "";
 
-      if (file && CLOUDINARY_CLOUD_NAME && CLOUDINARY_UPLOAD_PRESET) {
-        msg.innerText = "Uploading video...";
-        document.getElementById("uploadProgressBg").style.display = "block";
-        try {
-          finalSrc = await uploadCloudinary(file, "video", (pct) => {
-            document.getElementById("uploadProgressFill").style.width = pct + "%";
-            msg.innerText = `Uploading... ${pct}%`;
-          });
-          if (!finalThumb) finalThumb = finalSrc.replace(/\.[^/.]+$/, ".jpg");
-        } catch (e) {
-          btn.disabled = false;
-          return alert("Cloud upload failed!");
+      try {
+        if (thumbFile) {
+          msg.innerText = "Uploading thumbnail...";
+          finalThumb = await uploadFileToFirebase(thumbFile, "thumbs", () => {});
         }
+        if (file) {
+          document.getElementById("uploadProgressBg").style.display = "block";
+          finalSrc = await uploadFileToFirebase(file, "videos", (pct) => {
+            document.getElementById("uploadProgressFill").style.width = pct + "%";
+            msg.innerText = `Uploading to Firebase... ${pct}%`;
+          });
+        }
+        await db.ref("videos").push({ title, views, src: finalSrc, thumb: finalThumb, duration: dur, createdAt: Date.now() });
+        msg.innerText = "Saved permanently to Firebase!";
+        document.getElementById("vidTitleInput").value = "";
+        document.getElementById("vidFileInput").value = "";
+        document.getElementById("thumbFileInput").value = "";
+        document.getElementById("vidUrlInput").value = "";
+        capturedVidThumb = "";
+      } catch (err) {
+        alert("Firebase Error: " + err.message + "\n(Check Firebase Storage & Realtime Database Rules)");
       }
-
-      if (FIREBASE_DB_URL) {
-        await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/videos.json`, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title, views, src: finalSrc, thumb: finalThumb, duration: dur })
-        });
-      } else {
-        await dbPut("videos", {
-          id: "locv_" + Date.now(), title, views, src: finalSrc,
-          blobFile: (!CLOUDINARY_CLOUD_NAME && file) ? file : null, thumb: finalThumb, duration: dur
-        });
-      }
-
-      msg.innerText = "Video Published!";
-      document.getElementById("vidTitleInput").value = "";
-      document.getElementById("vidFileInput").value = "";
-      document.getElementById("thumbFileInput").value = "";
-      document.getElementById("vidUrlInput").value = "";
-      capturedThumb = "";
       btn.disabled = false;
-      await loadAllData();
-      renderAdminManage();
     }
 
-    async function publishPhoto() {
-      const file = document.getElementById("photoFileInput").files[0];
-      const caption = document.getElementById("photoCaptionInput").value.trim();
-      const views = Number(document.getElementById("photoViewsInput").value) || 100000;
-      const likes = Number(document.getElementById("photoLikesInput").value) || 12000;
-      const btn = document.getElementById("publishPhotoBtn");
-      if (!file) return alert("Select a photo from gallery!");
+    async function publishLivePost() {
+      const file = document.getElementById("liveFileInput").files[0];
+      const caption = document.getElementById("liveCaptionInput").value.trim();
+      const views = Number(document.getElementById("liveViewsInput").value) || 125000;
+      const likes = Number(document.getElementById("liveLikesInput").value) || 18400;
+      const msg = document.getElementById("uploadStatusMsg");
+      const btn = document.getElementById("publishLiveBtn");
 
+      if (!file) return alert("Select a Photo or Video from gallery!");
       btn.disabled = true;
-      let imageUrl = await readImage(file);
-      if (CLOUDINARY_CLOUD_NAME && CLOUDINARY_UPLOAD_PRESET) {
-        try {
-          imageUrl = await uploadCloudinary(file, "image", () => {});
-        } catch (e) {}
-      }
+      const mediaType = file.type.startsWith("video/") ? "video" : "image";
 
-      if (FIREBASE_DB_URL) {
-        await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/photos.json`, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ caption, views, likes, image: imageUrl, messages: [] })
+      try {
+        document.getElementById("uploadProgressBg").style.display = "block";
+        const url = await uploadFileToFirebase(file, "live", (pct) => {
+          document.getElementById("uploadProgressFill").style.width = pct + "%";
+          msg.innerText = `Uploading Live Post... ${pct}%`;
         });
-      } else {
-        await dbPut("photos", { id: "locp_" + Date.now(), caption, views, likes, image: imageUrl, messages: [] });
+        await db.ref("livePosts").push({
+          mediaType, caption, views, likes, src: url,
+          thumb: mediaType === "image" ? url : (capturedLiveThumb || ""),
+          messages: [], createdAt: Date.now()
+        });
+        msg.innerText = "Live Post Published to Firebase!";
+        document.getElementById("liveFileInput").value = "";
+        document.getElementById("liveCaptionInput").value = "";
+        capturedLiveThumb = "";
+      } catch (err) {
+        alert("Firebase Error: " + err.message + "\n(Check Firebase Storage & Realtime Database Rules)");
       }
-
-      document.getElementById("uploadStatusMsg").innerText = "Photo Published!";
-      document.getElementById("photoFileInput").value = "";
-      document.getElementById("photoCaptionInput").value = "";
       btn.disabled = false;
-      await loadAllData();
-      renderAdminManage();
-    }
-
-    function uploadCloudinary(file, resourceType, onProgress) {
-      return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        const fd = new FormData();
-        fd.append("file", file);
-        fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-        xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`, true);
-        xhr.upload.onprogress = (e) => {
-          if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
-        };
-        xhr.onload = () => {
-          if (xhr.status === 200) resolve(JSON.parse(xhr.responseText).secure_url);
-          else reject(xhr.responseText);
-        };
-        xhr.onerror = () => reject("Error");
-        xhr.send(fd);
-      });
     }
 
     function renderAdminManage() {
       const box = document.getElementById("adminManageList");
       box.innerHTML = "";
       videos.forEach(v => {
+        if (v.id.startsWith("v")) return;
         const d = document.createElement("div");
         d.className = "admin-item";
-        d.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%;">🎬 ${v.title}</span><button class="btn-del" onclick="deleteItem('videos','${v.id}')">Del</button>`;
+        d.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%;">🎬 ${v.title}</span><button class="btn-del" onclick="deleteFirebaseItem('videos','${v.id}')">Del</button>`;
         box.appendChild(d);
       });
-      photos.forEach(p => {
+      livePosts.forEach(l => {
+        if (l.id.startsWith("l")) return;
         const d = document.createElement("div");
         d.className = "admin-item";
-        d.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%;">📸 ${p.caption || "Photo"}</span><button class="btn-del" onclick="deleteItem('photos','${p.id}')">Del</button>`;
+        d.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%;">🟢 LIVE: ${l.caption || "Media"}</span><button class="btn-del" onclick="deleteFirebaseItem('livePosts','${l.id}')">Del</button>`;
         box.appendChild(d);
       });
     }
 
-    async function deleteItem(type, id) {
-      if (!confirm("Delete this item?")) return;
-      if (FIREBASE_DB_URL && !id.startsWith("v") && !id.startsWith("p")) {
-        await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/${type}/${id}.json`, { method: "DELETE" });
-      } else {
-        await dbDelete(type, id);
-      }
-      await loadAllData();
-      renderAdminManage();
+    function deleteFirebaseItem(node, id) {
+      if (!confirm("Delete permanently from Firebase?")) return;
+      db.ref(`${node}/${id}`).remove();
     }
 
-    loadAllData();
+    initFirebaseSync();
   </script>
 
-  <!-- Social Bar Ad Script -->
+  <!-- Social Bar Ad 1 & 2 -->
   <script data-cfasync="false" src="https://bicea.org/14/f79fef48793b37199bc0fe9fac612ff8"></script>
+  <script data-cfasync="false" src="https://bicea.org/14/1c62105112d4b22081954a5c387cc0e9"></script>
 </body>
 </html>
